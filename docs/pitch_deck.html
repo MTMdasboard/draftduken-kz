@@ -822,7 +822,7 @@
     <section class="slide slide-hero is-active" data-slide="1">
       <div class="hero-top">
         <span class="pill pill-hero">Tech Orda DevShow 2026 · Трек Digital Products</span>
-        <span class="pill pill-hero">MVP v0.2 · 0 внешних зависимостей</span>
+        <span class="pill pill-hero">MVP v0.2 · RU / KZ («Рус | Қаз») · 0 зависимостей</span>
       </div>
 
       <div class="hero-main">
@@ -862,8 +862,8 @@
             <div class="hero-metric-lbl">внешних библиотек:<br>Python 3.10+ stdlib &amp; Vanilla JS</div>
           </div>
           <div class="hero-metric-card">
-            <div class="hero-metric-val">28 / 28</div>
-            <div class="hero-metric-lbl">автотестов unittest OK<br>(3 контрольных + 12 краевых)</div>
+            <div class="hero-metric-val">34 / 34</div>
+            <div class="hero-metric-lbl">автотестов unittest OK<br>(включая i18n RU / KZ)</div>
           </div>
           <div class="hero-metric-card">
             <div class="hero-metric-val">~22 мс</div>
@@ -1160,7 +1160,7 @@
           <div class="arch-step">
             <div class="arch-step-num">4 · HTTP API и UI</div>
             <h4>server.py + web/</h4>
-            <p>Серверная фильтрация, сортировка и пагинация (<code>page_size=50</code>); браузер не рендерит 5 000 строк разом.</p>
+            <p>Пагинация (<code>50/стр.</code>), полная двуязычность <strong>RU/KZ</strong> (<code>i18n.py</code>) и мгновенное переключение «Рус | Қаз».</p>
           </div>
         </div>
 
@@ -1233,7 +1233,7 @@
           <div class="card accent-green">
             <h3 class="card-title">Подтверждено в MVP (факты сегодня)</h3>
             <ul class="clean-list">
-              <li><strong>Математическая точность:</strong> все 3 контрольных примера ТЗ v0.2 и 12 краевых кейсов <code>verify_20</code> подтверждены <strong>28 / 28 автотестами</strong> (<code>unittest</code>).</li>
+              <li><strong>Математическая точность и i18n:</strong> 3 контрольных примера, 12 кейсов <code>verify_20</code> и двуязычность RU/KZ подтверждены <strong>34 / 34 автотестами</strong>.</li>
               <li><strong>Скорость на 5 000 SKU:</strong> загрузка и валидация за <strong>~819 мс</strong>, первичный расчёт и пересчёт за <strong>~258–266 мс</strong> в 1 потоке Python.</li>
               <li><strong>Консистентность экспорта:</strong> CSV по поставщикам и ZIP-архив на 100% совпадают с таблицей и ручными правками в UI.</li>
               <li><strong>Проверка интерфейса:</strong> живая проверка на <code>1440×900</code> и <code>390×844</code> с 0 консольных и сетевых ошибок; задел под независимую сверку <code>verify_20</code> в Excel.</li>
@@ -1278,10 +1278,10 @@
           <div class="timeline">
             <div class="tl-item done">
               <div class="tl-head">
-                <span>Этапы 0–3 · MVP и заявка</span>
+                <span>Этапы 0–4 · MVP RU/KZ и заявка</span>
                 <span class="pill pill-green" style="padding: 2px 9px; font-size: 11px;">Ноябрь 2026 · Готово</span>
               </div>
-              <p class="tl-desc">ТЗ v0.2, ядро расчётов, 4 синтетических набора, HTTP API, автономный UI, 28 автотестов, замеры <code>scale_5000</code>, презентация и заявка.</p>
+              <p class="tl-desc">ТЗ v0.2, ядро, 4 датасета, HTTP API, веб-UI «Рус | Қаз», 34 автотеста, замеры <code>scale_5000</code>, презентация и заявка.</p>
             </div>
             <div class="tl-item next">
               <div class="tl-head">
@@ -1361,7 +1361,7 @@
             <ul class="clean-list">
               <li>Спецификация форматов 8 CSV-таблиц и правил строгой валидации (<code>loaders.py</code>).</li>
               <li>Расчётное ядро (<code>demand</code>, <code>prices</code>, <code>suppliers</code>, <code>budget</code>, <code>exporter</code>) и слой <code>SessionStore</code>.</li>
-              <li>Генератор 4 синтетических наборов, HTTP API, автономный веб-UI и 28 автотестов.</li>
+              <li>Генератор 4 синтетических наборов, HTTP API, автономный веб-UI (RU/KZ), <code>i18n.py</code> и 34 автотеста.</li>
             </ul>
           </div>
 
@@ -1384,7 +1384,7 @@
           <div class="demo-route">
             <div class="demo-step">
               <strong>1 · 0:00–0:45 · Старт <code>demo_300</code></strong>
-              KPI-сводка (650 тыс. ₸, 45 дефицитов), допущения MVP и приоритизация таблицы.
+              KPI-сводка (650 тыс. ₸, 45 дефицитов), допущения MVP и переключение «Рус | Қаз».
             </div>
             <div class="demo-step">
               <strong>2 · 0:45–1:35 · Детали и правки</strong>
