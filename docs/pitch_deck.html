@@ -1,0 +1,1522 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SmartZakup KZ — Презентация Tech Orda DevShow 2026 (Digital Products)</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d4ed8'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Segoe UI,Arial,sans-serif' font-size='26' font-weight='700' fill='%23ffffff'%3ESZ%3C/text%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #f4f6fa;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #dfe5ef;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-soft: #64748b;
+      --primary: #1d4ed8;
+      --primary-dark: #1e40af;
+      --primary-deep: #0f172a;
+      --primary-soft: #eff6ff;
+      --success: #15803d;
+      --success-soft: #f0fdf4;
+      --warning: #b45309;
+      --warning-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --purple: #6d28d9;
+      --purple-soft: #f5f3ff;
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 4px 12px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
+      --slide-scale: 1;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    @page {
+      size: 13.333333in 7.5in;
+      margin: 0;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: var(--text);
+      line-height: 1.4;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Экранный просмотр */
+    @media screen {
+      body {
+        background: #0f172a;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+      }
+
+      body.mode-overview {
+        overflow-y: auto;
+        justify-content: flex-start;
+        padding: 76px 24px 40px;
+        gap: 24px;
+      }
+
+      body.mode-overview .deck-stage {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 24px;
+        width: auto;
+        height: auto;
+      }
+
+      body.mode-overview .slide {
+        display: flex !important;
+        position: relative;
+        transform: none !important;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+        border-radius: 6px;
+      }
+
+      body.mode-single .deck-stage {
+        width: 1280px;
+        height: 720px;
+        transform: scale(var(--slide-scale));
+        transform-origin: center center;
+        position: relative;
+      }
+
+      body.mode-single .slide {
+        display: none;
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+      }
+
+      body.mode-single .slide.is-active {
+        display: flex;
+      }
+
+      body.clean-mode {
+        background: transparent;
+        display: block;
+        width: 1280px;
+        height: 720px;
+        overflow: hidden;
+      }
+
+      body.clean-mode .toolbar,
+      body.clean-mode .progress-bar {
+        display: none !important;
+      }
+
+      body.clean-mode .deck-stage {
+        width: 1280px !important;
+        height: 720px !important;
+        transform: none !important;
+      }
+
+      body.clean-mode .slide {
+        box-shadow: none !important;
+      }
+    }
+
+    /* Печать в PDF (10 страниц ровно, 16:9) */
+    @media print {
+      html,
+      body {
+        width: 1280px;
+        height: auto;
+        margin: 0;
+        padding: 0;
+        background: #ffffff;
+        display: block !important;
+        overflow: visible !important;
+      }
+
+      .toolbar,
+      .progress-bar {
+        display: none !important;
+      }
+
+      .deck-stage {
+        display: block !important;
+        width: 1280px !important;
+        height: auto !important;
+        transform: none !important;
+      }
+
+      .slide {
+        display: flex !important;
+        width: 1280px !important;
+        height: 720px !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        page-break-after: always;
+        break-after: page;
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+
+      .slide:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+    }
+
+    /* Панель управления сверху */
+    .toolbar {
+      position: fixed;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      backdrop-filter: blur(8px);
+      color: #f8fafc;
+      font-size: 13px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .toolbar-brand {
+      font-weight: 700;
+      color: #93c5fd;
+      padding-right: 8px;
+      border-right: 1px solid rgba(148, 163, 184, 0.25);
+    }
+
+    .toolbar button {
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      background: rgba(30, 41, 59, 0.85);
+      color: #f8fafc;
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .toolbar button:hover {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .toolbar button.is-active {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .slide-counter {
+      min-width: 54px;
+      text-align: center;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: #e2e8f0;
+    }
+
+    .progress-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      height: 3px;
+      background: #3b82f6;
+      transition: width 0.2s ease;
+      z-index: 100;
+    }
+
+    /* Базовая карточка слайда 1280x720 */
+    .slide {
+      width: 1280px;
+      height: 720px;
+      background: var(--bg);
+      position: relative;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 36px 48px 28px;
+      overflow: hidden;
+    }
+
+    /* Титульный слайд */
+    .slide-hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 58%, #1d4ed8 100%);
+      color: #ffffff;
+      padding: 44px 52px 32px;
+    }
+
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .pill-hero {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #e0f2fe;
+    }
+
+    .pill-blue {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
+    }
+
+    .pill-green {
+      background: var(--success-soft);
+      color: var(--success);
+      border: 1px solid #bbf7d0;
+    }
+
+    .pill-red {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+    }
+
+    .pill-amber {
+      background: var(--warning-soft);
+      color: var(--warning);
+      border: 1px solid #fde68a;
+    }
+
+    .hero-main {
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 36px;
+      align-items: center;
+      margin: 12px 0;
+    }
+
+    .hero-logo-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .hero-logo {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .hero-title {
+      margin: 0;
+      font-size: 48px;
+      line-height: 1.08;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .hero-subtitle {
+      margin: 14px 0 22px;
+      font-size: 20px;
+      line-height: 1.42;
+      color: #dbeafe;
+      max-width: 640px;
+    }
+
+    .hero-bullets {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 18px;
+      font-size: 14px;
+      color: #eff6ff;
+    }
+
+    .hero-bullet {
+      background: rgba(15, 23, 42, 0.32);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 10px;
+      padding: 10px 14px;
+    }
+
+    .hero-bullet strong {
+      color: #93c5fd;
+      display: block;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-bottom: 2px;
+    }
+
+    .hero-metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .hero-metric-card {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 14px;
+      padding: 20px 18px;
+      backdrop-filter: blur(6px);
+    }
+
+    .hero-metric-val {
+      font-size: 34px;
+      font-weight: 800;
+      line-height: 1.1;
+      color: #ffffff;
+      margin-bottom: 6px;
+    }
+
+    .hero-metric-lbl {
+      font-size: 13px;
+      color: #dbeafe;
+      line-height: 1.35;
+    }
+
+    .hero-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: #bfdbfe;
+      border-top: 1px solid rgba(255, 255, 255, 0.18);
+      padding-top: 14px;
+    }
+
+    /* Шапка и подвал обычных слайдов */
+    .slide-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 20px;
+      margin-bottom: 14px;
+    }
+
+    .slide-kicker {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .slide-title {
+      margin: 0;
+      font-size: 27px;
+      line-height: 1.18;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .slide-lead {
+      margin: 5px 0 0;
+      font-size: 15px;
+      color: var(--text-muted);
+    }
+
+    .slide-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 0;
+    }
+
+    .slide-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--text-soft);
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      margin-top: 12px;
+    }
+
+    /* Карточки и сетки */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px 20px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .grid-2-wide-right {
+      display: grid;
+      grid-template-columns: 0.85fr 1.35fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .grid-2-wide-left {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    .card-title {
+      margin: 0 0 8px;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .card-text {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    /* Списки и акценты */
+    .accent-card {
+      border-top: 4px solid var(--primary);
+    }
+    .accent-red {
+      border-top: 4px solid var(--danger);
+    }
+    .accent-amber {
+      border-top: 4px solid var(--warning);
+    }
+    .accent-green {
+      border-top: 4px solid var(--success);
+    }
+    .accent-purple {
+      border-top: 4px solid var(--purple);
+    }
+
+    .problem-num {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--danger);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+    }
+
+    .bottom-callout {
+      margin-top: 14px;
+      background: var(--primary-soft);
+      border: 1px solid #bfdbfe;
+      border-left: 5px solid var(--primary);
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    .clean-list {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    .clean-list strong {
+      color: var(--text);
+    }
+
+    .kpi-mini-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .kpi-mini {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 13px;
+    }
+
+    .kpi-mini-lbl {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-soft);
+      margin-bottom: 3px;
+    }
+
+    .kpi-mini-val {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .kpi-mini-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Рамка скриншотов */
+    .shot-frame {
+      background: #ffffff;
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    .shot-frame img {
+      width: 100%;
+      height: 100%;
+      max-height: 410px;
+      object-fit: contain;
+      border-radius: 7px;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      display: block;
+    }
+
+    .shot-caption {
+      font-size: 11.5px;
+      color: var(--text-soft);
+      text-align: center;
+      padding-top: 6px;
+    }
+
+    .dual-shots {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      height: 100%;
+      align-items: stretch;
+    }
+
+    .dual-shots .shot-frame img {
+      max-height: 365px;
+    }
+
+    /* Архитектура */
+    .arch-flow {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .arch-step {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--primary);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .arch-step-num {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--primary);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .arch-step h4 {
+      margin: 0 0 6px;
+      font-size: 14.5px;
+    }
+
+    .arch-step p {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    /* Таблицы */
+    .deck-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .deck-table th {
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border-strong);
+    }
+
+    .deck-table td {
+      padding: 7.5px 10px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .deck-table td.num,
+    .deck-table th.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .deck-table tr.total-row td {
+      font-weight: 800;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border-top: 2px solid #93c5fd;
+    }
+
+    /* Таймлайн */
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tl-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--primary);
+      border-radius: 10px;
+      padding: 11px 14px;
+    }
+
+    .tl-item.done {
+      border-left-color: var(--success);
+    }
+
+    .tl-item.next {
+      border-left-color: var(--warning);
+    }
+
+    .tl-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 13.5px;
+      margin-bottom: 3px;
+    }
+
+    .tl-desc {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    .team-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--primary);
+      border-radius: 12px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .team-role {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .team-name {
+      margin: 0 0 8px;
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .demo-route {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .demo-step {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+    }
+
+    .demo-step strong {
+      display: block;
+      color: var(--primary-dark);
+      margin-bottom: 3px;
+    }
+  </style>
+</head>
+<body class="mode-single">
+  <div class="toolbar" role="navigation" aria-label="Управление презентацией">
+    <span class="toolbar-brand">SmartZakup KZ</span>
+    <button type="button" id="btn-prev" title="Предыдущий слайд (←)">← Назад</button>
+    <span class="slide-counter" id="slide-counter">1 / 10</span>
+    <button type="button" id="btn-next" title="Следующий слайд (→)">Вперёд →</button>
+    <button type="button" id="btn-overview" title="Показать все слайды (G)">Обзор (G)</button>
+    <button type="button" id="btn-print" title="Сохранить в PDF">Печать / PDF</button>
+  </div>
+  <div class="progress-bar" id="progress-bar" style="width: 10%;"></div>
+
+  <main class="deck-stage" id="deck-stage">
+    <!-- Слайд 1: Титульный -->
+    <section class="slide slide-hero is-active" data-slide="1">
+      <div class="hero-top">
+        <span class="pill pill-hero">Tech Orda DevShow 2026 · Трек Digital Products</span>
+        <span class="pill pill-hero">MVP v0.2 · 0 внешних зависимостей</span>
+      </div>
+
+      <div class="hero-main">
+        <div>
+          <div class="hero-logo-row">
+            <div class="hero-logo">SZ</div>
+            <div>
+              <h1 class="hero-title">SmartZakup KZ</h1>
+            </div>
+          </div>
+          <p class="hero-subtitle">
+            Аналитический планировщик закупок и распределения бюджета для небольших продуктовых магазинов Казахстана
+          </p>
+          <div class="hero-bullets">
+            <div class="hero-bullet">
+              <strong>1. Что заказать</strong>
+              Покрытие запасом в днях и риск дефицита до поставки
+            </div>
+            <div class="hero-bullet">
+              <strong>2. Сколько</strong>
+              Спрос с учётом провалов остатка, срока доставки и кратности упаковки
+            </div>
+            <div class="hero-bullet">
+              <strong>3. У кого</strong>
+              Выбор поставщика по итоговой стоимости и контроль цен в ₸ / %
+            </div>
+            <div class="hero-bullet">
+              <strong>4. Как уложиться в бюджет</strong>
+              Прозрачные приоритеты, ручные правки и экспорт CSV / ZIP
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-metrics tabular">
+          <div class="hero-metric-card">
+            <div class="hero-metric-val">0</div>
+            <div class="hero-metric-lbl">внешних библиотек:<br>Python 3.10+ stdlib &amp; Vanilla JS</div>
+          </div>
+          <div class="hero-metric-card">
+            <div class="hero-metric-val">28 / 28</div>
+            <div class="hero-metric-lbl">автотестов unittest OK<br>(3 контрольных + 12 краевых)</div>
+          </div>
+          <div class="hero-metric-card">
+            <div class="hero-metric-val">~22 мс</div>
+            <div class="hero-metric-lbl">расчёт набора demo_300<br>(300 SKU, 10 поставщиков)</div>
+          </div>
+          <div class="hero-metric-card">
+            <div class="hero-metric-val">~266 мс</div>
+            <div class="hero-metric-lbl">расчёт scale_5000<br>(5 000 SKU, 30 поставщиков)</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-footer">
+        <span>Команда Tech Orda: Талгат (Разработка) · Венера (Аналитика и продукт)</span>
+        <span>Лицензия MIT · github.com/MTMdasboard/smartzakup-kz</span>
+      </div>
+    </section>
+
+    <!-- Слайд 2: Проблема -->
+    <section class="slide" data-slide="2">
+      <div class="slide-head">
+        <div>
+          <div class="slide-kicker">01 · Проблема и польза (25% оценки)</div>
+          <h2 class="slide-title">Закупки «на глаз» создают двойные потери в магазине у дома</h2>
+          <p class="slide-lead">В небольших продуктовых магазинах РК учётная программа фиксирует прошлое, но не рассчитывает завтрашний заказ</p>
+        </div>
+        <span class="pill pill-red">Боль ЦА · 100–5 000 SKU</span>
+      </div>
+
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="card accent-red">
+            <div class="problem-num">Боль 1 · Дефицит ходовых товаров (Out-of-Stock)</div>
+            <h3 class="card-title">Потерянная выручка и уход покупателя</h3>
+            <p class="card-text">
+              Заказ формируют по текущему остатку без учёта срока доставки поставщика (1–5 дней) и дней, когда товар уже отсутствовал на полке (что занижает средние продажи).
+            </p>
+          </div>
+          <div class="card accent-amber">
+            <div class="problem-num">Боль 2 · Замороженный капитал (Overstock)</div>
+            <h3 class="card-title">Ограниченный бюджет уходит в медленные товары</h3>
+            <p class="card-text">
+              Без приоритезации по срочности окончания остатка и дневной валовой прибыли закупщик тратит оборотные средства на неликвид, оставляя ходовые позиции без бюджета.
+            </p>
+          </div>
+          <div class="card accent-card">
+            <div class="problem-num">Боль 3 · Ловушка цены за штуку и кратности</div>
+            <h3 class="card-title">Дешевле за единицу ≠ дешевле к оплате</h3>
+            <p class="card-text">
+              Поставщик с ценой 100 ₸, но упаковкой ×12 при потребности 5 шт. требует 1 200 ₸ и создаёт излишек, тогда как поставщик с ценой 110 ₸ и кратностью ×1 обходится в 1 100 ₸.
+            </p>
+          </div>
+          <div class="card accent-purple">
+            <div class="problem-num">Боль 4 · Скрытое подорожание прайс-листов</div>
+            <h3 class="card-title">Маржа размывается между накладными</h3>
+            <p class="card-text">
+              Прайсы от 10–30 поставщиков меняются чаще поставок; вручную сверять новый прайс с прошлым, фактической накладной и конкурентом по 300+ SKU слишком долго.
+            </p>
+          </div>
+        </div>
+
+        <div class="bottom-callout">
+          <strong>Итог:</strong> ежедневно владелец или закупщик тратит <strong>1,5–2 часа</strong> на ручную сводку в Excel или заказывает по интуиции, теряя оборот и маржу.
+        </div>
+      </div>
+
+      <div class="slide-foot">
+        <span>SmartZakup KZ · Tech Orda DevShow 2026</span>
+        <span>Слайд 2 / 10</span>
+      </div>
+    </section>
+
+    <!-- Слайд 3: ЦА, модель работы и допущения MVP -->
+    <section class="slide" data-slide="3">
+      <div class="slide-head">
+        <div>
+          <div class="slide-kicker">02 · Целевая аудитория и границы MVP</div>
+          <h2 class="slide-title">Работает поверх снимка CSV из любой учётной системы</h2>
+          <p class="slide-lead">Не требует замены кассы или 1С и честно раскрывает допущения расчёта прямо в интерфейсе</p>
+        </div>
+        <span class="pill pill-blue">Без серверного хранения ПДн</span>
+      </div>
+
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="card accent-card">
+            <h3 class="card-title">Целевая аудитория и сценарий работы</h3>
+            <ul class="clean-list">
+              <li><strong>Кто пользователь:</strong> владельцы и закупщики небольших продуктовых магазинов, мини-маркетов и магазинов у дома в РК (от <strong>100 до 5 000 SKU</strong>, 5–30 поставщиков).</li>
+              <li><strong>Вход данных:</strong> 5 обязательных CSV (<code>products</code>, <code>sales</code>, <code>stocks</code>, <code>suppliers</code>, <code>supplier_offers</code>) + 3 опциональных (<code>daily_stocks</code>, <code>baseline_prices</code>, <code>purchase_invoices</code>) в кодировках UTF-8/BOM/Win-1251.</li>
+              <li><strong>Обработка в памяти сессии:</strong> клиентские таблицы не сохраняются на диск сервера в MVP; слой <code>SessionStore</code> изолирован для перехода на БД в пилоте.</li>
+              <li><strong>Верификация логики:</strong> 3 контрольных примера и 12 краевых кейсов <code>verify_20</code> проверены автотестами и подготовлены к независимой сверке в Excel.</li>
+            </ul>
+          </div>
+
+          <div class="card accent-green">
+            <h3 class="card-title">5 явных допущений MVP v0.2 (видны в UI)</h3>
+            <ol class="clean-list">
+              <li><strong>Один магазин и штучный учёт:</strong> все расчёты выполняются в базовых единицах измерения (<code>шт</code>).</li>
+              <li><strong>Единая валюта и налоговая основа:</strong> все закупочные и розничные цены выражены в <strong>тенге (₸)</strong>.</li>
+              <li><strong>Условия поставщиков в MVP:</strong> заказы принимаются ежедневно, доставка бесплатна, без мин. суммы и скидок за объём (поля заложены в схему CSV как задел).</li>
+              <li><strong>Страховой запас и товары в пути = 0:</strong> фокус на чистой скорости продаж и сроке доставки <code>lead_time_days</code>.</li>
+              <li><strong>Строгая валидация кодов:</strong> неизвестные <code>sku_code</code>/<code>supplier_code</code> и отрицательные остатки отклоняются с указанием файла, строки и столбца.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-foot">
+        <span>SmartZakup KZ · Tech Orda DevShow 2026</span>
+        <span>Слайд 3 / 10</span>
+      </div>
+    </section>
+
+    <!-- Слайд 4: Решение Шаг 1 — KPI и планирование (demo_300) -->
+    <section class="slide" data-slide="4">
+      <div class="slide-head">
+        <div>
+          <div class="slide-kicker">03 · Решение в работе · Экран планирования</div>
+          <h2 class="slide-title">Сводка KPI, приоритет бюджета и риски дефицита на 300 SKU</h2>
+          <p class="slide-lead">Встроенный набор <code>demo_300</code>: 10 поставщиков, 45 дней истории продаж и ежедневных остатков</p>
+        </div>
+        <span class="pill pill-green">Факт: расчёт за ~22–26 мс</span>
+      </div>
+
+      <div class="slide-body">
+        <div class="grid-2-wide-right">
+          <div style="display: flex; flex-direction: column; justify-content: space-between;">
+            <div class="kpi-mini-grid tabular">
+              <div class="kpi-mini">
+                <div class="kpi-mini-lbl">Активные SKU</div>
+                <div class="kpi-mini-val">295 / 300</div>
+                <div class="kpi-mini-sub">45 риск дефицита · 13 избыток</div>
+              </div>
+              <div class="kpi-mini">
+                <div class="kpi-mini-lbl">Полная потребность</div>
+                <div class="kpi-mini-val">4,40 млн ₸</div>
+                <div class="kpi-mini-sub">При бюджете 650 000,00 ₸</div>
+              </div>
+              <div class="kpi-mini">
+                <div class="kpi-mini-lbl">План закупки</div>
+                <div class="kpi-mini-val" style="color: var(--primary);">649 966 ₸</div>
+                <div class="kpi-mini-sub">33 SKU · остаток 33,57 ₸</div>
+              </div>
+              <div class="kpi-mini">
+                <div class="kpi-mini-lbl">Корзина vs база</div>
+                <div class="kpi-mini-val" style="color: var(--success);">+39 445 ₸</div>
+                <div class="kpi-mini-sub">26/33 SKU (справочно)</div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3 class="card-title">Что закупщик видит сразу</h3>
+              <ul class="clean-list">
+                <li><strong>Чёткие фильтры и сортировка:</strong> поиск по SKU, категория, поставщик, статус (дефицит, нехватка бюджета, нет поставщика, ручная правка).</li>
+                <li><strong>Защита от занижения спроса:</strong> при наличии <code>daily_stocks.csv</code> средние продажи делятся только на дни доступности товара.</li>
+                <li><strong>Необеспеченная потребность:</strong> отдельно выделена нехватка бюджета (233 SKU) и отсутствие поставщика (1 SKU).</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="shot-frame">
+            <img src="screenshots/01_dashboard_planning.png" alt="Главная панель и таблица планирования SmartZakup KZ на demo_300">
+            <div class="shot-caption">Скриншот 1 · Главная панель, KPI-сводка и таблица планирования на наборе <code>demo_300</code></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-foot">
+        <span>SmartZakup KZ · Tech Orda DevShow 2026</span>
+        <span>Слайд 4 / 10</span>
+      </div>
+    </section>
+
+    <!-- Слайд 5: Решение Шаг 2 — Прозрачные формулы и выбор поставщика -->
+    <section class="slide" data-slide="5">
+      <div class="slide-head">
+        <div>
+          <div class="slide-kicker">04 · Прозрачная аналитика и ручной контроль</div>
+          <h2 class="slide-title">7-шаговая расшифровка SKU и выбор поставщика</h2>
+          <p class="slide-lead">Не «чёрный ящик»: по любой строке раскрываются формулы с подставленными числами и историей цен</p>
+        </div>
+        <span class="pill pill-blue">Объяснимые рекомендации</span>
+      </div>
+
+      <div class="slide-body">
+        <div class="grid-2-wide-right">
+          <div style="display: flex; flex-direction: column; gap: 10px;">
+            <div class="card accent-card" style="padding: 14px 18px;">
+              <h3 class="card-title">Детерминированный выбор поставщика</h3>
+              <ul class="clean-list">
+                <li><strong>Своевременные (<code>L ≤ coverage</code>):</strong> минимум по <code>(order_cost, rounding_overage, lead_time, code)</code> — учитывает кратность упаковок.</li>
+                <li><strong>Неизбежный дефицит (все <code>L &gt; coverage</code>):</strong> приоритет <code>lead_time</code> (быстрее закрыть дефицит) + расчёт <code>lost_sales_qty</code> (не накручивает заказ).</li>
+              </ul>
+            </div>
+
+            <div class="card accent-green" style="padding: 14px 18px;">
+              <h3 class="card-title">Бюджет и ручная корректировка</h3>
+              <ul class="clean-list">
+                <li><strong>Правило бюджета:</strong> <code>coverage_days</code> ↑ → дневная валовая прибыль ↑ → <code>sku_code</code> ↑; покупка целыми упаковками <code>pack_multiple</code>.</li>
+                <li><strong>Локальные правки:</strong> смена поставщика или количества проверяет кратность (иначе <code>422</code>), не ломает другие строки и предупреждает о перерасходе.</li>
+              </ul>
+            </div>
+
+            <div class="card" style="background: var(--surface-alt); padding: 12px 16px;">
+              <div style="font-size: 12.5px; color: var(--text-muted);">
+                <strong>Пример (<code>SKU-150</code>):</strong> 378 шт. / 30 дн. = <strong>12,6 шт./дн.</strong>, остаток 5 шт. (0,4 дн.), дефицит до <code>L=3 дн.</code> → округление <code>ceil(50,4 / 12) × 12 = 60 шт.</code> (98 603,40 ₸), покрытие 4,76 дн.
+              </div>
+            </div>
+          </div>
+
+          <div class="shot-frame">
+            <img src="screenshots/02_sku_formula_drawer.png" alt="Карточка расшифровки формул по SKU-150 в SmartZakup KZ">
+            <div class="shot-caption">Скриншот 2 · Выдвижная карточка пошаговых формул и расчётов по позиции <code>SKU-150</code></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-foot">
+        <span>SmartZakup KZ · Tech Orda DevShow 2026</span>
+        <span>Слайд 5 / 10</span>
+      </div>
+    </section>
+
+    <!-- Слайд 6: Решение Шаг 3 — Цены и черновики заказов -->
+    <section class="slide" data-slide="6">
+      <div class="slide-head">
+        <div>
+          <div class="slide-kicker">05 · Контроль закупочных цен и экспорт</div>
+          <h2 class="slide-title">Анализ динамики прайсов и выгрузка заказов по поставщикам</h2>
+          <p class="slide-lead">Три вида ценовых сравнений в ₸ и % + готовые CSV-заказы для Microsoft Excel и единый ZIP-архив</p>
+        </div>
+        <span class="pill pill-green">100% совпадение с планом UI</span>
+      </div>
+
+      <div class="slide-body">
+        <div class="dual-shots">
+          <div class="shot-frame">
+            <img src="screenshots/03_price_analysis.png" alt="Вкладка анализа закупочных цен SmartZakup KZ">
+            <div style="padding: 8px 6px 2px;">
+              <div style="font-weight: 700; font-size: 13.5px; margin-bottom: 3px;">Анализ закупочных цен (878 предложений в <code>demo_300</code>)</div>
+              <div style="font-size: 12px; color: var(--text-muted);">
+                Сравнение с предыдущим прайсом (491 рост / 387 снижение), с фактической ценой из <code>purchase_invoices.csv</code> (92) и с лучшим конкурентом в ₸ и %.
+              </div>
+            </div>
+          </div>
+
+          <div class="shot-frame">
+            <img src="screenshots/04_supplier_orders.png" alt="Вкладка черновиков заказов по поставщикам SmartZakup KZ">
+            <div style="padding: 8px 6px 2px;">
+              <div style="font-weight: 700; font-size: 13.5px; margin-bottom: 3px;">Черновики заказов (9 поставщиков, 33 SKU, 649 966,43 ₸)</div>
+              <div style="font-size: 12px; color: var(--text-muted);">
+                Отдельные CSV в <code>UTF-8 BOM</code> с разделителем <code>;</code> под Excel Windows и единый архив <code>orders_2026-11-30.zip</code> со сводкой <code>summary</code>.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-foot">
+        <span>SmartZakup KZ · Tech Orda DevShow 2026</span>
+        <span>Слайд 6 / 10</span>
+      </div>
+    </section>
+
+    <!-- Слайд 7: Техническая архитектура и scale_5000 -->
+    <section class="slide" data-slide="7">
+      <div class="slide-head">
+        <div>
+          <div class="slide-kicker">06 · Техническая реализация (25% оценки)</div>
+          <h2 class="slide-title">Нулевые зависимости и субсекундный расчёт на 5 000 SKU</h2>
+          <p class="slide-lead">Чистый Python 3.10+ stdlib и Vanilla JS, изолированное хранилище <code>SessionStore</code> и серверная пагинация</p>
+        </div>
+        <span class="pill pill-blue">5 000 SKU · 30 поставщиков</span>
+      </div>
+
+      <div class="slide-body">
+        <div class="arch-flow">
+          <div class="arch-step">
+            <div class="arch-step-num">1 · Загрузка</div>
+            <h4>loaders.py</h4>
+            <p>Автоопределение UTF-8 / BOM / Win-1251 и <code>,</code>/<code>;</code>, строгие ошибки по файлу, строке и столбцу (<code>422</code>).</p>
+          </div>
+          <div class="arch-step">
+            <div class="arch-step-num">2 · Ядро расчёта</div>
+            <h4>smartzakup/engine/</h4>
+            <p>Чистые функции над <code>models.py</code>: <code>demand</code>, <code>prices</code>, <code>suppliers</code>, <code>budget</code>, <code>exporter</code>.</p>
+          </div>
+          <div class="arch-step">
+            <div class="arch-step-num">3 · Слой хранения</div>
+            <h4>storage.py</h4>
+            <p>Абстракция <code>SessionStore</code> (<code>InMemorySessionStore</code> в MVP; задел под SQLite / PostgreSQL).</p>
+          </div>
+          <div class="arch-step">
+            <div class="arch-step-num">4 · HTTP API и UI</div>
+            <h4>server.py + web/</h4>
+            <p>Серверная фильтрация, сортировка и пагинация (<code>page_size=50</code>); браузер не рендерит 5 000 строк разом.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">Фактический бенчмарк на текущей машине (Python 3.14.0, Windows 10, 1 поток, медиана 3 прогонов)</h3>
+          <table class="deck-table">
+            <thead>
+              <tr>
+                <th>Операция</th>
+                <th class="num">scale_5000 (5 000 SKU · 148 200 продаж · 15 000 прайсов)</th>
+                <th class="num">Диапазон (3 прогона)</th>
+                <th class="num">demo_300 (300 SKU · 8 CSV)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Генерация синтетического набора CSV</td>
+                <td class="num"><strong>113,3 мс</strong></td>
+                <td class="num">113,2 – 131,3 мс</td>
+                <td class="num">22,0 мс</td>
+              </tr>
+              <tr>
+                <td>Чтение и строгая валидация таблиц</td>
+                <td class="num"><strong>818,7 мс</strong></td>
+                <td class="num">810,9 – 871,5 мс</td>
+                <td class="num">110,0 мс</td>
+              </tr>
+              <tr>
+                <td>Первичный расчёт плана и распределение бюджета</td>
+                <td class="num"><strong>266,0 мс</strong></td>
+                <td class="num">262,3 – 294,9 мс</td>
+                <td class="num">22,3 мс</td>
+              </tr>
+              <tr>
+                <td>Пересчёт при изменении бюджета (×0.5)</td>
+                <td class="num"><strong>258,1 мс</strong></td>
+                <td class="num">256,5 – 297,8 мс</td>
+                <td class="num">22,4 мс</td>
+              </tr>
+              <tr>
+                <td>Экспорт черновиков (11 поставщиков + summary.csv в ZIP)</td>
+                <td class="num"><strong>23,0 мс</strong></td>
+                <td class="num">22,7 – 23,5 мс</td>
+                <td class="num">2,2 мс</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="slide-foot">
+        <span>SmartZakup KZ · Tech Orda DevShow 2026</span>
+        <span>Слайд 7 / 10</span>
+      </div>
+    </section>
+
+    <!-- Слайд 8: Подтверждено в MVP vs Цели пилота -->
+    <section class="slide" data-slide="8">
+      <div class="slide-head">
+        <div>
+          <div class="slide-kicker">07 · Ожидаемый эффект (15% оценки)</div>
+          <h2 class="slide-title">Что уже доказано в MVP сегодня — и что замерим в пилоте</h2>
+          <p class="slide-lead">Честно разделяем факты верифицированного кода и коммерческие цели на 5–10 магазинах в 2027 году</p>
+        </div>
+        <span class="pill pill-green">Проверяемая методика замеров</span>
+      </div>
+
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="card accent-green">
+            <h3 class="card-title">Подтверждено в MVP (факты сегодня)</h3>
+            <ul class="clean-list">
+              <li><strong>Математическая точность:</strong> все 3 контрольных примера ТЗ v0.2 и 12 краевых кейсов <code>verify_20</code> подтверждены <strong>28 / 28 автотестами</strong> (<code>unittest</code>).</li>
+              <li><strong>Скорость на 5 000 SKU:</strong> загрузка и валидация за <strong>~819 мс</strong>, первичный расчёт и пересчёт за <strong>~258–266 мс</strong> в 1 потоке Python.</li>
+              <li><strong>Консистентность экспорта:</strong> CSV по поставщикам и ZIP-архив на 100% совпадают с таблицей и ручными правками в UI.</li>
+              <li><strong>Проверка интерфейса:</strong> живая проверка на <code>1440×900</code> и <code>390×844</code> с 0 консольных и сетевых ошибок; задел под независимую сверку <code>verify_20</code> в Excel.</li>
+            </ul>
+          </div>
+
+          <div class="card accent-amber">
+            <h3 class="card-title">Цели пилота 2027 (5–10 магазинов у дома)</h3>
+            <ul class="clean-list">
+              <li><strong>Экономия времени на заказе:</strong> сократить ручную подготовку заказа с ~1,5–2 часов в Excel до <strong>10–15 минут</strong>. <em>Замер:</em> хронометраж работы закупщика 2 недели до и 4 недели после запуска.</li>
+              <li><strong>Снижение дефицита (out-of-stock):</strong> уменьшение доли ходовых SKU с нулевым остатком до поставки. <em>Замер:</em> сравнение числа дней отсутствия товара в <code>daily_stocks</code> до/после.</li>
+              <li><strong>Высвобождение оборотки (overstock):</strong> перераспределение бюджета от избыточных товаров к срочным позициям. <em>Замер:</em> доля SKU с покрытием &gt; 30 дней.</li>
+              <li><strong>Контроль закупочных цен:</strong> выявление скачков прайса &gt;5% до размещения заказа. <em>Замер:</em> доля отслеженных и переключённых позиций в журнале пилота.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="bottom-callout">
+          <strong>Принципиальная позиция команды:</strong> синтетический набор <code>demo_300</code> демонстрирует логику и скорость движка, а коммерческая эффективность подтверждается полевым замером на реальных магазинах.
+        </div>
+      </div>
+
+      <div class="slide-foot">
+        <span>SmartZakup KZ · Tech Orda DevShow 2026</span>
+        <span>Слайд 8 / 10</span>
+      </div>
+    </section>
+
+    <!-- Слайд 9: План реализации и бюджет -->
+    <section class="slide" data-slide="9">
+      <div class="slide-head">
+        <div>
+          <div class="slide-kicker">08 · Реалистичность внедрения (15% оценки)</div>
+          <h2 class="slide-title">Поэтапный план внедрения и бюджет в тенге</h2>
+          <p class="slide-lead">Нулевой шлейф зависимостей минимизирует стартовые расходы; смета сфокусирована на интеграциях и проверке</p>
+        </div>
+        <span class="pill pill-amber">Конкурс: 22 500 ₸ · Пилот: 490 000 ₸</span>
+      </div>
+
+      <div class="slide-body">
+        <div class="grid-2-wide-left">
+          <div class="timeline">
+            <div class="tl-item done">
+              <div class="tl-head">
+                <span>Этапы 0–3 · MVP и заявка</span>
+                <span class="pill pill-green" style="padding: 2px 9px; font-size: 11px;">Ноябрь 2026 · Готово</span>
+              </div>
+              <p class="tl-desc">ТЗ v0.2, ядро расчётов, 4 синтетических набора, HTTP API, автономный UI, 28 автотестов, замеры <code>scale_5000</code>, презентация и заявка.</p>
+            </div>
+            <div class="tl-item next">
+              <div class="tl-head">
+                <span>Подготовка к финалу Astana Hub</span>
+                <span class="pill pill-amber" style="padding: 2px 9px; font-size: 11px;">01–11.12.2026</span>
+              </div>
+              <p class="tl-desc">Независимая сверка <code>verify_20</code> в Excel, интервью с 5–10 владельцами/закупщиками магазинов, стенд на демо-сервере и 3 прогона защиты.</p>
+            </div>
+            <div class="tl-item">
+              <div class="tl-head">
+                <span>Пилот · Фаза 1 (5–10 магазинов у дома)</span>
+                <span class="pill pill-blue" style="padding: 2px 9px; font-size: 11px;">Янв–Фев 2027</span>
+              </div>
+              <p class="tl-desc">Еженедельное планирование закупок на выгрузках реальных магазинов, фиксация базовых замеров времени и out-of-stock / overstock.</p>
+            </div>
+            <div class="tl-item">
+              <div class="tl-head">
+                <span>Пилот · Фаза 2 (Адаптеры, БД и подписка)</span>
+                <span class="pill pill-blue" style="padding: 2px 9px; font-size: 11px;">Мар–Июн 2027</span>
+              </div>
+              <p class="tl-desc">Адаптеры выгрузок 1С/кассовых систем, подключение БД поверх <code>SessionStore</code>, тест подписки (ориентир 15 000 ₸/мес за магазин).</p>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 12px;">
+            <div class="card" style="padding: 14px 16px;">
+              <h3 class="card-title" style="margin-bottom: 6px;">Этап 1 · Конкурс (ноя–дек 2026)</h3>
+              <table class="deck-table">
+                <tbody>
+                  <tr><td>Разработка и UI (2 участника Tech Orda)</td><td class="num">0 ₸</td></tr>
+                  <tr><td>ПО и стек (Python stdlib, Vanilla JS)</td><td class="num">0 ₸</td></tr>
+                  <tr><td>Облачный VPS-стенд в РК (3 месяца)</td><td class="num">15 000 ₸</td></tr>
+                  <tr><td>Домен <code>.kz</code> (1 год)</td><td class="num">7 500 ₸</td></tr>
+                  <tr class="total-row"><td>Итого конкурсный этап</td><td class="num">22 500 ₸</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="card" style="padding: 14px 16px;">
+              <h3 class="card-title" style="margin-bottom: 6px;">Этап 2 · Пилот 6 месяцев (янв–июн 2027)</h3>
+              <table class="deck-table">
+                <tbody>
+                  <tr><td>Сервер, БД и бэкапы в РК (6 мес.)</td><td class="num">90 000 ₸</td></tr>
+                  <tr><td>Адаптеры выгрузок 1С/касс и UX-доработки</td><td class="num">200 000 ₸</td></tr>
+                  <tr><td>Полевой онбординг 5–10 магазинов</td><td class="num">150 000 ₸</td></tr>
+                  <tr><td>Юридическая оферта и эквайринг</td><td class="num">50 000 ₸</td></tr>
+                  <tr class="total-row"><td>Итого 6-месячный пилот</td><td class="num">490 000 ₸</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-foot">
+        <span>SmartZakup KZ · Tech Orda DevShow 2026</span>
+        <span>Слайд 9 / 10</span>
+      </div>
+    </section>
+
+    <!-- Слайд 10: Команда и переход к демо -->
+    <section class="slide" data-slide="10">
+      <div class="slide-head">
+        <div>
+          <div class="slide-kicker">09 · Команда и живое демо (20% оценки)</div>
+          <h2 class="slide-title">Команда Tech Orda и маршрут 3-минутного живого демо</h2>
+          <p class="slide-lead">Открытый исходный код (лицензия MIT), проверяемая история коммитов и работающий локальный стенд</p>
+        </div>
+        <span class="pill pill-blue">Репозиторий: MTMdasboard/smartzakup-kz</span>
+      </div>
+
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="team-card">
+            <div class="team-role">Разработка и архитектура</div>
+            <h3 class="team-name">Талгат</h3>
+            <ul class="clean-list">
+              <li>Спецификация форматов 8 CSV-таблиц и правил строгой валидации (<code>loaders.py</code>).</li>
+              <li>Расчётное ядро (<code>demand</code>, <code>prices</code>, <code>suppliers</code>, <code>budget</code>, <code>exporter</code>) и слой <code>SessionStore</code>.</li>
+              <li>Генератор 4 синтетических наборов, HTTP API, автономный веб-UI и 28 автотестов.</li>
+            </ul>
+          </div>
+
+          <div class="team-card" style="border-top-color: var(--success);">
+            <div class="team-role" style="color: var(--success);">Аналитика и продукт</div>
+            <h3 class="team-name">Венера</h3>
+            <ul class="clean-list">
+              <li>Формализация правил выбора поставщика, кратности упаковок и бюджетного приоритета.</li>
+              <li>Независимый контрольный расчёт в Excel на наборе <code>verify_20</code> (12 краевых кейсов).</li>
+              <li>Проверка объяснимости формул, подготовка обоснования ценности и обратной связи от магазинов.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top: 14px; padding: 14px 18px;">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <strong style="font-size: 15px;">План 3-минутного живого демо (после питча)</strong>
+            <span style="font-size: 12.5px; color: var(--text-muted);">Приватные данные участников (ФИО, школа, год обучения) переданы в закрытой Google Form</span>
+          </div>
+          <div class="demo-route">
+            <div class="demo-step">
+              <strong>1 · 0:00–0:45 · Старт <code>demo_300</code></strong>
+              KPI-сводка (650 тыс. ₸, 45 дефицитов), допущения MVP и приоритизация таблицы.
+            </div>
+            <div class="demo-step">
+              <strong>2 · 0:45–1:35 · Детали и правки</strong>
+              Карточка формул <code>SKU-150</code>, проверка кратности упаковки и живой пересчёт бюджета.
+            </div>
+            <div class="demo-step">
+              <strong>3 · 1:35–2:20 · Цены и заказы</strong>
+              Вкладка «Анализ закупочных цен», предупреждения и экспорт CSV / ZIP в 1 клик.
+            </div>
+            <div class="demo-step">
+              <strong>4 · 2:20–3:00 · Масштаб 5 000</strong>
+              Переключение на <code>scale_5000</code>, субсекундный расчёт, поиск и серверная пагинация.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-foot">
+        <span>https://github.com/MTMdasboard/smartzakup-kz · MIT License</span>
+        <span>Слайд 10 / 10</span>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const slides = Array.from(document.querySelectorAll(".slide"));
+      const total = slides.length;
+      const counterEl = document.getElementById("slide-counter");
+      const progressEl = document.getElementById("progress-bar");
+      const btnPrev = document.getElementById("btn-prev");
+      const btnNext = document.getElementById("btn-next");
+      const btnOverview = document.getElementById("btn-overview");
+      const btnPrint = document.getElementById("btn-print");
+
+      let current = 1;
+      let overview = false;
+
+      function updateScale() {
+        if (overview || document.body.classList.contains("clean-mode")) {
+          document.documentElement.style.setProperty("--slide-scale", "1");
+          return;
+        }
+        const padX = 32;
+        const padY = 84;
+        const scaleX = (window.innerWidth - padX) / 1280;
+        const scaleY = (window.innerHeight - padY) / 720;
+        const scale = Math.max(0.25, Math.min(1, scaleX, scaleY));
+        document.documentElement.style.setProperty("--slide-scale", scale.toFixed(4));
+      }
+
+      function showSlide(index) {
+        current = Math.max(1, Math.min(total, index));
+        slides.forEach((s, idx) => {
+          s.classList.toggle("is-active", idx + 1 === current);
+        });
+        counterEl.textContent = `${current} / ${total}`;
+        progressEl.style.width = `${(current / total) * 100}%`;
+        btnPrev.disabled = current <= 1;
+        btnNext.disabled = current >= total;
+      }
+
+      function setOverview(enabled) {
+        overview = Boolean(enabled);
+        document.body.classList.toggle("mode-overview", overview);
+        document.body.classList.toggle("mode-single", !overview);
+        btnOverview.classList.toggle("is-active", overview);
+        updateScale();
+      }
+
+      btnPrev.addEventListener("click", () => {
+        if (overview) setOverview(false);
+        showSlide(current - 1);
+      });
+
+      btnNext.addEventListener("click", () => {
+        if (overview) setOverview(false);
+        showSlide(current + 1);
+      });
+
+      btnOverview.addEventListener("click", () => {
+        setOverview(!overview);
+      });
+
+      btnPrint.addEventListener("click", () => {
+        window.print();
+      });
+
+      slides.forEach((s, idx) => {
+        s.addEventListener("click", () => {
+          if (overview) {
+            setOverview(false);
+            showSlide(idx + 1);
+          }
+        });
+      });
+
+      document.addEventListener("keydown", (ev) => {
+        if (ev.key === "ArrowRight" || ev.key === "PageDown" || ev.key === " ") {
+          if (!overview) {
+            ev.preventDefault();
+            showSlide(current + 1);
+          }
+        } else if (ev.key === "ArrowLeft" || ev.key === "PageUp") {
+          if (!overview) {
+            ev.preventDefault();
+            showSlide(current - 1);
+          }
+        } else if (ev.key === "Home") {
+          ev.preventDefault();
+          showSlide(1);
+        } else if (ev.key === "End") {
+          ev.preventDefault();
+          showSlide(total);
+        } else if (ev.key === "g" || ev.key === "G" || ev.key === "п" || ev.key === "П") {
+          ev.preventDefault();
+          setOverview(!overview);
+        }
+      });
+
+      window.addEventListener("resize", updateScale);
+
+      const params = new URLSearchParams(window.location.search);
+      const slideParam = parseInt(params.get("slide") || "1", 10);
+      if (params.get("clean") === "1") {
+        document.body.classList.add("clean-mode");
+      }
+      showSlide(Number.isFinite(slideParam) ? slideParam : 1);
+      updateScale();
+    })();
+  </script>
+</body>
+</html>
