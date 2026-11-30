@@ -25,7 +25,7 @@ smartzakup-kz/
 │   ├── __init__.py               # Сквозная точка входа расчёта (run_plan)
 │   ├── __main__.py               # Запуск через `python -m smartzakup`
 │   ├── models.py                 # Dataclasses входных сущностей, параметров, строк плана и сводки
-│   ├── storage.py                # Интерфейс DatasetStore и InMemorySessionStore (задел под БД)
+│   ├── storage.py                # Интерфейс SessionStore и InMemorySessionStore (задел под БД)
 │   ├── loaders.py                # Чтение, нормализация и строгая валидация CSV-таблиц
 │   ├── demo_generator.py         # Детерминированный генератор наборов control_3, verify_20, demo_300, scale_5000
 │   ├── server.py                 # HTTP API и раздача статики веб-интерфейса
