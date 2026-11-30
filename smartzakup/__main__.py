@@ -1,4 +1,4 @@
-"""Точка входа для запуска HTTP-сервера SmartZakup KZ через python -m smartzakup."""
+"""Точка входа для запуска HTTP-сервера DraftDuken KZ через python -m smartzakup."""
 
 from __future__ import annotations
 
@@ -85,7 +85,7 @@ def resolve_config(
 
     parser = argparse.ArgumentParser(
         prog="smartzakup",
-        description="Локальный веб-сервер аналитического планировщика закупок SmartZakup KZ.",
+        description="Локальный веб-сервер аналитического планировщика закупок DraftDuken KZ.",
     )
     parser.add_argument(
         "--host",
@@ -129,7 +129,7 @@ def resolve_config(
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    """Запускает локальный HTTP-сервер SmartZakup KZ."""
+    """Запускает локальный HTTP-сервер DraftDuken KZ."""
     from .server import run_server
 
     config = resolve_config(argv)
@@ -141,7 +141,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             max_upload_bytes=config.max_upload_bytes,
         )
     except KeyboardInterrupt:
-        print("\nСервер SmartZakup KZ остановлен.")
+        print("\nСервер DraftDuken KZ остановлен.")
     return 0
 
 

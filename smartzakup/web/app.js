@@ -1,4 +1,4 @@
-/* Автономный клиентский контроллер SmartZakup KZ (Vanilla JS, без внешних зависимостей) */
+/* Автономный клиентский контроллер DraftDuken KZ (Vanilla JS, без внешних зависимостей) */
 
 (function () {
   "use strict";
@@ -20,7 +20,7 @@
 
   const I18N = {
     ru: {
-      "doc.title": "SmartZakup KZ — Планирование закупок и управление бюджетом",
+      "doc.title": "DraftDuken KZ — Планирование закупок и управление бюджетом",
       "aria.langSwitch": "Язык интерфейса",
       "aria.paramsPanel": "Параметры расчёта",
       "aria.kpiGrid": "Ключевые показатели плана",
@@ -231,7 +231,7 @@
       "err.recalc": "Ошибка пересчёта: {msg}",
     },
     kz: {
-      "doc.title": "SmartZakup KZ — Сатып алуды жоспарлау және бюджетті басқару",
+      "doc.title": "DraftDuken KZ — Сатып алуды жоспарлау және бюджетті басқару",
       "aria.langSwitch": "Интерфейс тілі",
       "aria.paramsPanel": "Есептеу параметрлері",
       "aria.kpiGrid": "Жоспардың негізгі көрсеткіштері",

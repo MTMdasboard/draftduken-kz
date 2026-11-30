@@ -1,4 +1,4 @@
-"""Корневая точка запуска веб-приложения SmartZakup KZ."""
+"""Корневая точка запуска веб-приложения DraftDuken KZ."""
 
 from __future__ import annotations
 

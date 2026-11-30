@@ -1,4 +1,4 @@
-"""HTTP-сервер на стандартной библиотеке Python и обработчик API SmartZakup KZ."""
+"""HTTP-сервер на стандартной библиотеке Python и обработчик API DraftDuken KZ."""
 
 from __future__ import annotations
 
@@ -647,7 +647,7 @@ def _price_row_sort_key(sort_by: str):
 
 
 class SmartZakupServer(ThreadingHTTPServer):
-    """Многопоточный HTTP-сервер SmartZakup KZ с общим хранилищем сессий."""
+    """Многопоточный HTTP-сервер DraftDuken KZ с общим хранилищем сессий."""
 
     daemon_threads = True
     allow_reuse_address = True
@@ -1604,7 +1604,7 @@ def create_server(
     max_upload_bytes: int = 20 * 1024 * 1024,
     quiet: bool = False,
 ) -> SmartZakupServer:
-    """Создаёт экземпляр HTTP-сервера SmartZakup KZ без немедленного запуска цикла."""
+    """Создаёт экземпляр HTTP-сервера DraftDuken KZ без немедленного запуска цикла."""
     return SmartZakupServer(
         (host, port),
         store=store,
@@ -1621,7 +1621,7 @@ def run_server(
     max_sessions: int = 32,
     max_upload_bytes: int = 20 * 1024 * 1024,
 ) -> None:
-    """Запускает HTTP-сервер SmartZakup KZ и обслуживает запросы до остановки."""
+    """Запускает HTTP-сервер DraftDuken KZ и обслуживает запросы до остановки."""
     server = create_server(
         host,
         port,
@@ -1629,7 +1629,7 @@ def run_server(
         max_upload_bytes=max_upload_bytes,
     )
     actual_host, actual_port = server.server_address[:2]
-    print(f"SmartZakup KZ запущен: http://{actual_host}:{actual_port}")
+    print(f"DraftDuken KZ запущен: http://{actual_host}:{actual_port}")
     try:
         server.serve_forever()
     finally:

@@ -1,4 +1,4 @@
-"""Расчётное ядро SmartZakup KZ."""
+"""Расчётное ядро DraftDuken KZ."""
 
 from .budget import apply_manual_override, build_plan
 from .demand import DemandMetrics, OfferNeedMetrics, collect_dataset_demand_warnings, compute_sku_demand, evaluate_offer_need

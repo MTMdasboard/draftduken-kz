@@ -1,4 +1,4 @@
-"""Плоский модуль локализации SmartZakup KZ (RU / KZ) без внешних зависимостей."""
+"""Плоский модуль локализации DraftDuken KZ (RU / KZ) без внешних зависимостей."""
 
 from __future__ import annotations
 

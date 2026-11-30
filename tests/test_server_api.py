@@ -51,7 +51,7 @@ def _encode_multipart(
 
 
 class ServerApiTestCase(unittest.TestCase):
-    """Сквозные интеграционные тесты HTTP-сервера SmartZakup KZ."""
+    """Сквозные интеграционные тесты HTTP-сервера DraftDuken KZ."""
 
     server: Any
     thread: threading.Thread

@@ -1,4 +1,4 @@
-"""Пакет SmartZakup KZ: сквозной расчёт плана закупок и публичный API ядра."""
+"""Пакет DraftDuken KZ: сквозной расчёт плана закупок и публичный API ядра."""
 
 from __future__ import annotations
 
