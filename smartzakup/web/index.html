@@ -15,58 +15,62 @@
         <div class="brand-logo" aria-hidden="true">SZ</div>
         <div>
           <h1 class="brand-title">SmartZakup KZ</h1>
-          <p class="brand-subtitle">Аналитическое планирование закупок для розничного магазина</p>
+          <p class="brand-subtitle" data-i18n="brand.subtitle">Аналитическое планирование закупок для розничного магазина</p>
         </div>
       </div>
 
       <div class="topbar-controls">
         <div class="control-group">
-          <label for="preset-select">Встроенный набор</label>
-          <select id="preset-select" title="Выберите синтетический набор данных"></select>
+          <label for="preset-select" data-i18n="controls.presetLabel">Встроенный набор</label>
+          <select id="preset-select" title="Выберите синтетический набор данных" data-i18n-title="controls.presetTitle"></select>
         </div>
-        <button type="button" id="btn-load-preset" class="btn btn-secondary">Загрузить набор</button>
-        <button type="button" id="btn-open-upload" class="btn btn-primary">Загрузить свои CSV</button>
+        <button type="button" id="btn-load-preset" class="btn btn-secondary" data-i18n="controls.loadPreset">Загрузить набор</button>
+        <button type="button" id="btn-open-upload" class="btn btn-primary" data-i18n="controls.uploadCsv">Загрузить свои CSV</button>
+        <div class="lang-switch" role="group" aria-label="Язык интерфейса" data-i18n-aria="aria.langSwitch">
+          <button type="button" class="lang-btn active" data-lang="ru" aria-pressed="true">Рус</button>
+          <button type="button" class="lang-btn" data-lang="kz" aria-pressed="false">Қаз</button>
+        </div>
       </div>
     </header>
 
     <!-- Панель параметров расчёта и замеров -->
-    <section class="params-panel card" aria-label="Параметры расчёта">
+    <section class="params-panel card" aria-label="Параметры расчёта" data-i18n-aria="aria.paramsPanel">
       <form id="params-form" class="params-grid">
         <div class="field">
-          <label for="param-calc-date">Дата расчёта</label>
+          <label for="param-calc-date" data-i18n="params.calcDate">Дата расчёта</label>
           <input type="date" id="param-calc-date" required>
         </div>
         <div class="field">
-          <label for="param-history-days">Окно истории (дн.)</label>
+          <label for="param-history-days" data-i18n="params.historyDays">Окно истории (дн.)</label>
           <input type="number" id="param-history-days" min="1" step="1" value="30" required>
         </div>
         <div class="field">
-          <label for="param-coverage-period">Покрытие (дн.)</label>
+          <label for="param-coverage-period" data-i18n="params.coveragePeriod">Покрытие (дн.)</label>
           <input type="number" id="param-coverage-period" min="1" step="1" value="4" required>
         </div>
         <div class="field">
-          <label for="param-budget">Бюджет закупки (₸)</label>
+          <label for="param-budget" data-i18n="params.budget">Бюджет закупки (₸)</label>
           <input type="number" id="param-budget" min="0" step="100" value="0" required>
         </div>
         <div class="field">
-          <label for="param-overstock">Порог избытка (дн.)</label>
+          <label for="param-overstock" data-i18n="params.overstock">Порог избытка (дн.)</label>
           <input type="number" id="param-overstock" min="0" step="1" value="30" required>
         </div>
         <div class="field field-checkbox">
           <label class="checkbox-label" for="param-preserve-manual">
             <input type="checkbox" id="param-preserve-manual">
-            <span>Сохранять ручные правки</span>
+            <span data-i18n="params.preserveManual">Сохранять ручные правки</span>
           </label>
           <span class="hint-text" id="manual-count-hint">Правок: 0</span>
         </div>
         <div class="field field-submit">
-          <button type="submit" id="btn-recalculate" class="btn btn-primary">Пересчитать</button>
+          <button type="submit" id="btn-recalculate" class="btn btn-primary" data-i18n="params.recalculate">Пересчитать</button>
         </div>
       </form>
 
       <div class="meta-bar">
         <div class="dataset-badges" id="dataset-badges">
-          <span class="badge badge-neutral">Набор не загружен</span>
+          <span class="badge badge-neutral" data-i18n="meta.notLoaded">Набор не загружен</span>
         </div>
         <div class="timings-bar" id="timings-bar">
           <span>Загрузка: —</span>
@@ -76,7 +80,7 @@
       </div>
 
       <details class="assumptions-box">
-        <summary>Допущения расчёта MVP (нажмите, чтобы раскрыть)</summary>
+        <summary data-i18n="meta.assumptionsTitle">Допущения расчёта MVP (нажмите, чтобы раскрыть)</summary>
         <ol id="assumptions-list" class="assumptions-list"></ol>
       </details>
     </section>
@@ -85,56 +89,56 @@
     <div id="alert-banner" class="alert-banner hidden" role="status" aria-live="polite"></div>
 
     <!-- Блок KPI-сводки (раздел 7.1 ТЗ) -->
-    <section class="kpi-grid" id="kpi-grid" aria-label="Ключевые показатели плана">
+    <section class="kpi-grid" id="kpi-grid" aria-label="Ключевые показатели плана" data-i18n-aria="aria.kpiGrid">
       <article class="kpi-card">
-        <div class="kpi-label">Активные SKU</div>
+        <div class="kpi-label" data-i18n="kpi.activeSkus">Активные SKU</div>
         <div class="kpi-value" id="kpi-active-skus">—</div>
         <div class="kpi-sub" id="kpi-total-skus">Всего: —</div>
       </article>
       <article class="kpi-card kpi-danger">
-        <div class="kpi-label">Риск дефицита</div>
+        <div class="kpi-label" data-i18n="kpi.deficitRisk">Риск дефицита</div>
         <div class="kpi-value" id="kpi-deficit-skus">—</div>
-        <div class="kpi-sub">Поставка позже обнуления запаса</div>
+        <div class="kpi-sub" data-i18n="kpi.deficitRiskSub">Поставка позже обнуления запаса</div>
       </article>
       <article class="kpi-card kpi-muted">
-        <div class="kpi-label">Избыточный запас</div>
+        <div class="kpi-label" data-i18n="kpi.overstock">Избыточный запас</div>
         <div class="kpi-value" id="kpi-overstock-skus">—</div>
         <div class="kpi-sub" id="kpi-no-sales-sub">Без продаж: —</div>
       </article>
       <article class="kpi-card">
-        <div class="kpi-label">Полная потребность</div>
+        <div class="kpi-label" data-i18n="kpi.needCost">Полная потребность</div>
         <div class="kpi-value" id="kpi-need-cost">—</div>
-        <div class="kpi-sub">Расчётный заказ без лимита бюджета</div>
+        <div class="kpi-sub" data-i18n="kpi.needCostSub">Расчётный заказ без лимита бюджета</div>
       </article>
       <article class="kpi-card">
-        <div class="kpi-label">Бюджет закупки</div>
+        <div class="kpi-label" data-i18n="kpi.budget">Бюджет закупки</div>
         <div class="kpi-value" id="kpi-budget">—</div>
         <div class="kpi-sub" id="kpi-ordered-skus">В плане SKU: —</div>
       </article>
       <article class="kpi-card kpi-primary">
-        <div class="kpi-label">План закупки</div>
+        <div class="kpi-label" data-i18n="kpi.plannedCost">План закупки</div>
         <div class="kpi-value" id="kpi-planned-cost">—</div>
         <div class="kpi-sub" id="kpi-remaining-budget">Свободный бюджет: —</div>
       </article>
       <article class="kpi-card kpi-warning">
-        <div class="kpi-label">Необеспеченная потребность</div>
+        <div class="kpi-label" data-i18n="kpi.unmetCost">Необеспеченная потребность</div>
         <div class="kpi-value" id="kpi-unmet-cost">—</div>
         <div class="kpi-sub" id="kpi-unmet-details">Шт.: — · Без поставщика: —</div>
       </article>
       <article class="kpi-card kpi-success">
-        <div class="kpi-label">Разница сопоставимой корзины</div>
+        <div class="kpi-label" data-i18n="kpi.basketDiff">Разница сопоставимой корзины</div>
         <div class="kpi-value" id="kpi-basket-diff">—</div>
         <div class="kpi-sub" id="kpi-basket-sub">По базовым ценам (не является подтверждённой экономией)</div>
       </article>
     </section>
 
     <!-- Навигация по 4 вкладкам -->
-    <nav class="tabs-nav" aria-label="Разделы анализа">
-      <button type="button" class="tab-btn active" data-tab="planning">Планирование закупок</button>
-      <button type="button" class="tab-btn" data-tab="prices">Анализ закупочных цен</button>
-      <button type="button" class="tab-btn" data-tab="orders">Черновики заказов</button>
+    <nav class="tabs-nav" aria-label="Разделы анализа" data-i18n-aria="aria.tabsNav">
+      <button type="button" class="tab-btn active" data-tab="planning" data-i18n="tabs.planning">Планирование закупок</button>
+      <button type="button" class="tab-btn" data-tab="prices" data-i18n="tabs.prices">Анализ закупочных цен</button>
+      <button type="button" class="tab-btn" data-tab="orders" data-i18n="tabs.orders">Черновики заказов</button>
       <button type="button" class="tab-btn" data-tab="warnings">
-        Предупреждения и качество данных <span id="warnings-tab-badge" class="tab-badge">0</span>
+        <span data-i18n="tabs.warnings">Предупреждения и качество данных</span> <span id="warnings-tab-badge" class="tab-badge">0</span>
       </button>
     </nav>
 
@@ -142,26 +146,26 @@
     <section id="tab-planning" class="tab-panel active card">
       <div class="toolbar">
         <div class="toolbar-filters">
-          <input type="search" id="plan-search" class="input-search" placeholder="Поиск по коду или названию SKU...">
+          <input type="search" id="plan-search" class="input-search" placeholder="Поиск по коду или названию SKU..." data-i18n-placeholder="plan.searchPlaceholder">
           <select id="plan-filter-category">
-            <option value="">Все категории</option>
+            <option value="" data-i18n="filters.allCategories">Все категории</option>
           </select>
           <select id="plan-filter-supplier">
-            <option value="">Все поставщики</option>
+            <option value="" data-i18n="filters.allSuppliers">Все поставщики</option>
           </select>
           <select id="plan-filter-status">
-            <option value="">Все статусы</option>
-            <option value="ordered">К заказу (план &gt; 0)</option>
-            <option value="deficit_risk">Риск дефицита</option>
-            <option value="unmet_budget">Не обеспечено бюджетом</option>
-            <option value="no_supplier">Нет поставщика</option>
-            <option value="overstock">Избыточный запас</option>
-            <option value="manual">Изменено вручную</option>
-            <option value="no_order_needed">Заказ не требуется</option>
-            <option value="no_sales">Нет продаж</option>
-            <option value="inactive">Неактивные SKU</option>
+            <option value="" data-i18n="statusFilter.all">Все статусы</option>
+            <option value="ordered" data-i18n="statusFilter.ordered">К заказу (план &gt; 0)</option>
+            <option value="deficit_risk" data-i18n="statusFilter.deficit_risk">Риск дефицита</option>
+            <option value="unmet_budget" data-i18n="statusFilter.unmet_budget">Не обеспечено бюджетом</option>
+            <option value="no_supplier" data-i18n="statusFilter.no_supplier">Нет поставщика</option>
+            <option value="overstock" data-i18n="statusFilter.overstock">Избыточный запас</option>
+            <option value="manual" data-i18n="statusFilter.manual">Изменено вручную</option>
+            <option value="no_order_needed" data-i18n="statusFilter.no_order_needed">Заказ не требуется</option>
+            <option value="no_sales" data-i18n="statusFilter.no_sales">Нет продаж</option>
+            <option value="inactive" data-i18n="statusFilter.inactive">Неактивные SKU</option>
           </select>
-          <button type="button" id="plan-reset-filters" class="btn btn-ghost">Сбросить</button>
+          <button type="button" id="plan-reset-filters" class="btn btn-ghost" data-i18n="filters.reset">Сбросить</button>
         </div>
         <div class="toolbar-info" id="plan-total-info">Показано: —</div>
       </div>
@@ -170,18 +174,18 @@
         <table class="data-table" id="planning-table">
           <thead>
             <tr>
-              <th data-sort="priority_rank" class="sortable">Приор.</th>
-              <th data-sort="sku_code" class="sortable">Товар</th>
-              <th data-sort="available_qty" class="sortable num">Остаток</th>
-              <th data-sort="avg_daily_sales" class="sortable num">Ср. прод./дн.</th>
-              <th data-sort="coverage_days" class="sortable num">Покрытие</th>
-              <th data-sort="order_qty" class="sortable num">Потребность</th>
-              <th data-sort="supplier_name" class="sortable">Поставщик и динамика цены</th>
-              <th data-sort="unit_price" class="sortable num">Цена / Маржа</th>
-              <th data-sort="planned_qty" class="sortable num">План к заказу</th>
-              <th data-sort="planned_cost" class="sortable num">Сумма / Необесп.</th>
-              <th>Статус и причина</th>
-              <th>Детали</th>
+              <th data-sort="priority_rank" class="sortable" data-i18n="plan.th.priority">Приор.</th>
+              <th data-sort="sku_code" class="sortable" data-i18n="plan.th.product">Товар</th>
+              <th data-sort="available_qty" class="sortable num" data-i18n="plan.th.stock">Остаток</th>
+              <th data-sort="avg_daily_sales" class="sortable num" data-i18n="plan.th.avgSales">Ср. прод./дн.</th>
+              <th data-sort="coverage_days" class="sortable num" data-i18n="plan.th.coverage">Покрытие</th>
+              <th data-sort="order_qty" class="sortable num" data-i18n="plan.th.need">Потребность</th>
+              <th data-sort="supplier_name" class="sortable" data-i18n="plan.th.supplier">Поставщик и динамика цены</th>
+              <th data-sort="unit_price" class="sortable num" data-i18n="plan.th.priceMargin">Цена / Маржа</th>
+              <th data-sort="planned_qty" class="sortable num" data-i18n="plan.th.plannedQty">План к заказу</th>
+              <th data-sort="planned_cost" class="sortable num" data-i18n="plan.th.costUnmet">Сумма / Необесп.</th>
+              <th data-i18n="plan.th.statusReason">Статус и причина</th>
+              <th data-i18n="plan.th.details">Детали</th>
             </tr>
           </thead>
           <tbody id="planning-tbody"></tbody>
@@ -195,20 +199,20 @@
     <section id="tab-prices" class="tab-panel card">
       <div class="toolbar">
         <div class="toolbar-filters">
-          <input type="search" id="price-search" class="input-search" placeholder="Поиск по SKU или поставщику...">
+          <input type="search" id="price-search" class="input-search" placeholder="Поиск по SKU или поставщику..." data-i18n-placeholder="prices.searchPlaceholder">
           <select id="price-filter-mode">
-            <option value="all">Все актуальные предложения</option>
-            <option value="price_up">Подорожание к прошлому прайсу</option>
-            <option value="price_down">Удешевление к прошлому прайсу</option>
-            <option value="vs_invoice">Сравнение с накладной</option>
-            <option value="spread">Разброс между поставщиками</option>
+            <option value="all" data-i18n="prices.mode.all">Все актуальные предложения</option>
+            <option value="price_up" data-i18n="prices.mode.price_up">Подорожание к прошлому прайсу</option>
+            <option value="price_down" data-i18n="prices.mode.price_down">Удешевление к прошлому прайсу</option>
+            <option value="vs_invoice" data-i18n="prices.mode.vs_invoice">Сравнение с накладной</option>
+            <option value="spread" data-i18n="prices.mode.spread">Разброс между поставщиками</option>
           </select>
           <select id="price-filter-supplier">
-            <option value="">Все поставщики</option>
+            <option value="" data-i18n="filters.allSuppliers">Все поставщики</option>
           </select>
           <label class="checkbox-label">
             <input type="checkbox" id="price-only-selected">
-            <span>Только выбранные</span>
+            <span data-i18n="prices.onlySelected">Только выбранные</span>
           </label>
         </div>
         <div class="toolbar-info" id="price-stats-info">—</div>
@@ -218,12 +222,12 @@
         <table class="data-table" id="price-table">
           <thead>
             <tr>
-              <th data-price-sort="sku_code" class="sortable">Товар</th>
-              <th data-price-sort="supplier_name" class="sortable">Поставщик</th>
-              <th data-price-sort="unit_price" class="sortable num">Текущий прайс</th>
-              <th data-price-sort="prev_offer_delta_pct" class="sortable num">К прошлому прайсу</th>
-              <th data-price-sort="last_invoice_delta_pct" class="sortable num">К последней накладной</th>
-              <th data-price-sort="best_other_delta_pct" class="sortable num">К лучшему конкуренту</th>
+              <th data-price-sort="sku_code" class="sortable" data-i18n="prices.th.product">Товар</th>
+              <th data-price-sort="supplier_name" class="sortable" data-i18n="prices.th.supplier">Поставщик</th>
+              <th data-price-sort="unit_price" class="sortable num" data-i18n="prices.th.currentPrice">Текущий прайс</th>
+              <th data-price-sort="prev_offer_delta_pct" class="sortable num" data-i18n="prices.th.vsPrev">К прошлому прайсу</th>
+              <th data-price-sort="last_invoice_delta_pct" class="sortable num" data-i18n="prices.th.vsInvoice">К последней накладной</th>
+              <th data-price-sort="best_other_delta_pct" class="sortable num" data-i18n="prices.th.vsBestOther">К лучшему конкуренту</th>
             </tr>
           </thead>
           <tbody id="price-tbody"></tbody>
@@ -236,8 +240,8 @@
     <!-- Вкладка 3: Черновики заказов -->
     <section id="tab-orders" class="tab-panel card">
       <div class="orders-header">
-        <div id="orders-summary-text" class="orders-summary-text">Загрузка заказов...</div>
-        <a id="btn-download-zip" class="btn btn-primary" href="#" download>Скачать все заказы (ZIP)</a>
+        <div id="orders-summary-text" class="orders-summary-text" data-i18n="orders.loading">Загрузка заказов...</div>
+        <a id="btn-download-zip" class="btn btn-primary" href="#" download data-i18n="orders.downloadZip">Скачать все заказы (ZIP)</a>
       </div>
       <div id="orders-list" class="orders-list"></div>
     </section>
@@ -246,24 +250,24 @@
     <section id="tab-warnings" class="tab-panel card">
       <div class="warnings-layout">
         <div class="warnings-col">
-          <h3>Системные и расчётные предупреждения</h3>
+          <h3 data-i18n="warnings.systemTitle">Системные и расчётные предупреждения</h3>
           <div id="warnings-list" class="warnings-list"></div>
           <div id="warnings-more-wrap" class="warnings-more-wrap hidden">
-            <button type="button" id="btn-warnings-more" class="btn btn-secondary">Показать больше</button>
+            <button type="button" id="btn-warnings-more" class="btn btn-secondary" data-i18n="warnings.showMore">Показать больше</button>
           </div>
         </div>
         <div class="warnings-col">
-          <h3>Проблемные зоны каталога</h3>
+          <h3 data-i18n="warnings.qualityTitle">Проблемные зоны каталога</h3>
           <div class="quality-group">
-            <h4>Нет актуального поставщика</h4>
+            <h4 data-i18n="warnings.noSupplierTitle">Нет актуального поставщика</h4>
             <div id="quality-no-supplier" class="quality-list"></div>
           </div>
           <div class="quality-group">
-            <h4>Неизбежный дефицит до поставки</h4>
+            <h4 data-i18n="warnings.deficitTitle">Неизбежный дефицит до поставки</h4>
             <div id="quality-deficit" class="quality-list"></div>
           </div>
           <div class="quality-group">
-            <h4>Позиции без продаж / Неликвид</h4>
+            <h4 data-i18n="warnings.noSalesTitle">Позиции без продаж / Неликвид</h4>
             <div id="quality-no-sales" class="quality-list"></div>
           </div>
         </div>
@@ -273,13 +277,13 @@
 
   <!-- Выдвижная панель деталей SKU -->
   <div id="drawer-backdrop" class="drawer-backdrop hidden"></div>
-  <aside id="sku-drawer" class="sku-drawer hidden" aria-label="Детальная карточка SKU">
+  <aside id="sku-drawer" class="sku-drawer hidden" aria-label="Детальная карточка SKU" data-i18n-aria="aria.skuDrawer">
     <div class="drawer-header">
       <div>
         <div class="drawer-sku-code" id="drawer-sku-code"></div>
-        <h2 class="drawer-title" id="drawer-sku-name">Детали товара</h2>
+        <h2 class="drawer-title" id="drawer-sku-name" data-i18n="drawer.defaultTitle">Детали товара</h2>
       </div>
-      <button type="button" id="btn-close-drawer" class="btn btn-ghost" aria-label="Закрыть карточку">✕</button>
+      <button type="button" id="btn-close-drawer" class="btn btn-ghost" aria-label="Закрыть карточку" data-i18n-aria="aria.closeDrawer">✕</button>
     </div>
     <div id="drawer-body" class="drawer-body"></div>
   </aside>
@@ -289,13 +293,13 @@
     <div class="modal-backdrop" id="upload-modal-backdrop"></div>
     <div class="modal-dialog card">
       <div class="modal-header">
-        <h2 id="upload-modal-title">Загрузка комплекта CSV-таблиц</h2>
-        <button type="button" id="btn-close-upload" class="btn btn-ghost" aria-label="Закрыть окно">✕</button>
+        <h2 id="upload-modal-title" data-i18n="upload.title">Загрузка комплекта CSV-таблиц</h2>
+        <button type="button" id="btn-close-upload" class="btn btn-ghost" aria-label="Закрыть окно" data-i18n-aria="aria.closeUpload">✕</button>
       </div>
       <form id="upload-form" class="modal-body">
         <div id="drop-zone" class="drop-zone">
-          <p class="drop-zone-title">Перетащите CSV-файлы сюда или выберите с диска</p>
-          <p class="drop-zone-sub">Поддерживаются UTF-8, UTF-8 BOM и Windows-1251, разделитель «,» или «;»</p>
+          <p class="drop-zone-title" data-i18n="upload.dropTitle">Перетащите CSV-файлы сюда или выберите с диска</p>
+          <p class="drop-zone-sub" data-i18n="upload.dropSub">Поддерживаются UTF-8, UTF-8 BOM и Windows-1251, разделитель «,» или «;»</p>
           <input type="file" id="upload-file-input" multiple accept=".csv,text/csv">
         </div>
 
@@ -304,16 +308,16 @@
         <div class="upload-options">
           <label class="checkbox-label">
             <input type="checkbox" id="upload-strict-date">
-            <span>Сверять дату снимка остатков с датой расчёта из верхней панели</span>
+            <span data-i18n="upload.strictDate">Сверять дату снимка остатков с датой расчёта из верхней панели</span>
           </label>
-          <p class="hint-text">Если галочка снята, дата расчёта автоматически берётся из snapshot_date в stocks.csv.</p>
+          <p class="hint-text" data-i18n="upload.strictDateHint">Если галочка снята, дата расчёта автоматически берётся из snapshot_date в stocks.csv.</p>
         </div>
 
         <div id="upload-errors" class="upload-errors hidden"></div>
 
         <div class="modal-footer">
-          <button type="button" id="btn-cancel-upload" class="btn btn-secondary">Отмена</button>
-          <button type="submit" id="btn-submit-upload" class="btn btn-primary">Проверить и рассчитать</button>
+          <button type="button" id="btn-cancel-upload" class="btn btn-secondary" data-i18n="upload.cancel">Отмена</button>
+          <button type="submit" id="btn-submit-upload" class="btn btn-primary" data-i18n="upload.submit">Проверить и рассчитать</button>
         </div>
       </form>
     </div>

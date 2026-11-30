@@ -103,6 +103,40 @@ body {
   gap: 10px;
 }
 
+/* Переключатель языка Рус | Қаз */
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--surface);
+  padding: 2px;
+  gap: 2px;
+}
+
+.lang-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-weight: 600;
+  font-size: 12.5px;
+  padding: 5px 10px;
+  border-radius: 5px;
+  cursor: pointer;
+  line-height: 1.25;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.lang-btn:hover:not(.active) {
+  background: var(--surface-alt);
+  color: var(--text);
+}
+
+.lang-btn.active {
+  background: var(--primary);
+  color: #fff;
+}
+
 .control-group {
   display: flex;
   flex-direction: column;
@@ -207,7 +241,7 @@ select:focus {
 
 .params-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(158px, 1fr));
   gap: 12px;
   align-items: end;
 }
@@ -450,7 +484,7 @@ select:focus {
 }
 
 .input-search {
-  min-width: 240px;
+  min-width: 280px;
 }
 
 .toolbar-info {
@@ -478,14 +512,20 @@ select:focus {
   top: 0;
   background: var(--surface-alt);
   color: var(--text-muted);
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.015em;
   text-align: left;
-  padding: 8px 7px;
+  padding: 7px 6px;
   border-bottom: 1px solid var(--border);
-  white-space: nowrap;
+  line-height: 1.2;
+}
+
+.data-table tbody td {
+  padding: 7px 6px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
 }
 
 .data-table th.num,
@@ -509,12 +549,6 @@ select:focus {
 
 .data-table th.sort-desc::after {
   content: " ▼";
-}
-
-.data-table tbody td {
-  padding: 7px 7px;
-  border-bottom: 1px solid var(--border);
-  vertical-align: top;
 }
 
 .data-table tbody tr:hover {
@@ -598,7 +632,7 @@ select:focus {
 
 /* Инлайн-редактирование в строке */
 .supplier-select {
-  max-width: 175px;
+  max-width: 155px;
   font-size: 12px;
   padding: 4px 6px;
 }
@@ -644,7 +678,7 @@ select:focus {
 }
 
 .reason-cell {
-  max-width: 215px;
+  max-width: 195px;
   font-size: 11.5px;
   color: var(--text-muted);
 }

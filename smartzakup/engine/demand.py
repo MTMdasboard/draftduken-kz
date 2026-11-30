@@ -6,6 +6,7 @@ import math
 from dataclasses import dataclass, field
 from datetime import timedelta
 
+from ..i18n import t
 from ..models import (
     EPSILON,
     Dataset,
@@ -46,33 +47,53 @@ class OfferNeedMetrics:
     rounding_overage: float
 
 
-def collect_dataset_demand_warnings(dataset: Dataset, params: PlanParams) -> list[WarningMessage]:
+def collect_dataset_demand_warnings(
+    dataset: Dataset,
+    params: PlanParams,
+    *,
+    lang: str = "ru",
+) -> list[WarningMessage]:
     """Формирует предупреждения уровня набора данных по окну истории продаж."""
     warnings: list[WarningMessage] = []
     window_start = params.calc_date - timedelta(days=params.history_days)
     window_end = params.calc_date - timedelta(days=1)
 
     if dataset.sales_max_date is not None and dataset.sales_max_date >= params.calc_date:
+        w_params = (
+            ("calc_date", params.calc_date.isoformat()),
+            ("window_start", window_start.isoformat()),
+            ("window_end", window_end.isoformat()),
+        )
         warnings.append(
             WarningMessage(
                 code="sales_after_calc_date",
                 level="dataset",
-                message=(
-                    f"В sales.csv присутствуют продажи с датой >= даты расчёта ({params.calc_date}); "
-                    f"они игнорируются окном истории [{window_start} .. {window_end}]."
-                ),
+                message=t("warn.sales_after_calc_date", lang, **dict(w_params)),
+                msg_key="warn.sales_after_calc_date",
+                params=w_params,
             )
         )
 
     if dataset.sales_min_date is None or dataset.sales_min_date > window_start:
+        min_dt_str = dataset.sales_min_date.isoformat() if dataset.sales_min_date else ""
+        w_params = (
+            ("history_days", params.history_days),
+            ("window_start", window_start.isoformat()),
+            ("min_date", min_dt_str),
+        )
         warnings.append(
             WarningMessage(
                 code="incomplete_history",
                 level="dataset",
-                message=(
-                    f"Фактическая глубина истории продаж меньше окна {params.history_days} дн. "
-                    f"(ожидалось начало с {window_start}, фактически с {dataset.sales_min_date or 'нет данных'})."
+                message=t(
+                    "warn.incomplete_history",
+                    lang,
+                    history_days=params.history_days,
+                    window_start=window_start.isoformat(),
+                    min_date=min_dt_str or t("warn.no_data", lang),
                 ),
+                msg_key="warn.incomplete_history",
+                params=w_params,
             )
         )
 
@@ -127,7 +148,8 @@ def compute_sku_demand(product: Product, dataset: Dataset, params: PlanParams) -
                     code="no_availability_in_window",
                     level="sku",
                     sku_code=product.sku_code,
-                    message="Товар отсутствовал в наличии всё окно истории.",
+                    message=t("warn.no_availability_in_window", "ru"),
+                    msg_key="warn.no_availability_in_window",
                 )
             )
     else:

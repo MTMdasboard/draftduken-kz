@@ -6,6 +6,8 @@ import random
 from dataclasses import dataclass
 from datetime import date, timedelta
 
+from .i18n import t
+
 DEFAULT_CALC_DATE = date(2026, 11, 30)
 
 
@@ -97,11 +99,11 @@ def list_presets() -> list[PresetInfo]:
     ]
 
 
-def get_preset_info(name: str) -> PresetInfo:
+def get_preset_info(name: str, *, lang: str = "ru") -> PresetInfo:
     """Возвращает метаданные встроенного набора по имени."""
     info = _PRESETS.get(name)
     if info is None:
-        raise ValueError(f"Неизвестный набор данных '{name}'. Доступны: {', '.join(_PRESETS)}.")
+        raise ValueError(t("api.unknown_preset", lang, name=name, available=", ".join(_PRESETS)))
     return info
 
 

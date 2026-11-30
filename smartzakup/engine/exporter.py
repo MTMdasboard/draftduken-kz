@@ -7,6 +7,12 @@ import io
 import zipfile
 from typing import Any
 
+from ..i18n import (
+    get_status_label,
+    get_summary_csv_headers,
+    get_supplier_order_csv_headers,
+    t,
+)
 from ..models import PlanItem, PlanResult
 
 
@@ -44,7 +50,12 @@ def _render_csv_bom(headers: list[str], rows: list[list[str]]) -> bytes:
     return buf.getvalue().encode("utf-8-sig")
 
 
-def export_supplier_order_csv(result: PlanResult, supplier_code: str) -> tuple[str, bytes]:
+def export_supplier_order_csv(
+    result: PlanResult,
+    supplier_code: str,
+    *,
+    lang: str = "ru",
+) -> tuple[str, bytes]:
     """Генерирует CSV-черновик заказа для одного поставщика по разделу 4.1 data_format.md."""
     sup_items = [
         item
@@ -52,10 +63,10 @@ def export_supplier_order_csv(result: PlanResult, supplier_code: str) -> tuple[s
         if item.planned_qty > 0 and item.supplier_code == supplier_code
     ]
     if not sup_items:
-        raise ValueError(f"По поставщику '{supplier_code}' нет позиций с количеством к заказу > 0.")
+        raise ValueError(t("export.no_items_for_supplier", lang, supplier_code=supplier_code))
 
     sup_items.sort(key=lambda it: it.sku_code)
-    headers = ["Товар", "Код товара", "Единица измерения", "Количество", "Цена", "Сумма"]
+    headers = get_supplier_order_csv_headers(lang)
     rows = [
         [
             item.name,
@@ -71,21 +82,9 @@ def export_supplier_order_csv(result: PlanResult, supplier_code: str) -> tuple[s
     return filename, _render_csv_bom(headers, rows)
 
 
-def export_summary_csv(result: PlanResult) -> tuple[str, bytes]:
+def export_summary_csv(result: PlanResult, *, lang: str = "ru") -> tuple[str, bytes]:
     """Генерирует сводный CSV по заказанным и необеспеченным SKU для ZIP-архива."""
-    headers = [
-        "Код товара",
-        "Товар",
-        "Категория",
-        "Поставщик",
-        "Статус",
-        "Рекомендуемое кол-во",
-        "Утверждённое кол-во",
-        "Необеспеченное кол-во",
-        "Цена",
-        "Сумма заказа",
-        "Необеспеченная сумма",
-    ]
+    headers = get_summary_csv_headers(lang)
     summary_items = [
         item
         for item in result.items
@@ -97,7 +96,7 @@ def export_summary_csv(result: PlanResult) -> tuple[str, bytes]:
             item.name,
             item.category,
             item.supplier_name or "—",
-            item.status_label,
+            get_status_label(item.status, lang),
             str(item.order_qty),
             str(item.planned_qty),
             str(item.unmet_qty),
@@ -111,15 +110,15 @@ def export_summary_csv(result: PlanResult) -> tuple[str, bytes]:
     return filename, _render_csv_bom(headers, rows)
 
 
-def export_all_orders_zip(result: PlanResult) -> tuple[str, bytes]:
+def export_all_orders_zip(result: PlanResult, *, lang: str = "ru") -> tuple[str, bytes]:
     """Упаковывает черновики заказов по всем поставщикам и сводный summary CSV в ZIP-архив."""
     orders = build_supplier_orders(result)
     zip_buf = io.BytesIO()
     with zipfile.ZipFile(zip_buf, mode="w", compression=zipfile.ZIP_DEFLATED) as zf:
         for order in orders:
-            fname, content = export_supplier_order_csv(result, order["supplier_code"])
+            fname, content = export_supplier_order_csv(result, order["supplier_code"], lang=lang)
             zf.writestr(fname, content)
-        summary_name, summary_content = export_summary_csv(result)
+        summary_name, summary_content = export_summary_csv(result, lang=lang)
         zf.writestr(summary_name, summary_content)
 
     zip_filename = f"orders_{result.params.calc_date.isoformat()}.zip"

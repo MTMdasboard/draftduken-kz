@@ -6,17 +6,22 @@ from dataclasses import dataclass, field
 from datetime import date
 from typing import Any
 
+from .i18n import MVP_ASSUMPTIONS_BY_LANG, format_warning, t
+
 # Допуск для защиты от ошибок двоичной арифметики при округлении ceil/floor
 EPSILON: float = 1e-9
 
 # Явные допущения первой версии (раздел 3 ТЗ v0.2)
-MVP_ASSUMPTIONS: tuple[str, ...] = (
-    "Расчёт выполняется для одного магазина и штучных товаров (в базовых единицах измерения).",
-    "Все суммы выражены в тенге (₸) и приведены к единой налоговой основе.",
-    "Поставщики принимают заказы ежедневно; доставка бесплатна; минимальной суммы заказа, скидок за объём и отсрочек платежа нет.",
-    "Страховой запас равен нулю, а товары, уже заказанные, но ещё не поступившие в магазин, равны нулю.",
-    "Соответствия кодов товаров и поставщиков между загружаемыми таблицами подготовлены заранее; неоднозначные или неизвестные коды не сопоставляются автоматически, а отклоняются на этапе проверки.",
-)
+MVP_ASSUMPTIONS: tuple[str, ...] = MVP_ASSUMPTIONS_BY_LANG["ru"]
+
+
+class LocalizedValueError(ValueError):
+    """Исключение ValueError с ключом локализации и параметрами шаблона."""
+
+    def __init__(self, msg_key: str, *, lang: str = "ru", **params: Any) -> None:
+        self.msg_key = msg_key
+        self.msg_params = params
+        super().__init__(t(msg_key, lang, **params))
 
 
 @dataclass(frozen=True, slots=True)
@@ -41,19 +46,19 @@ class ValidationIssue:
 class ValidationError(ValueError):
     """Блокирующая ошибка загрузки и проверки входных CSV-таблиц."""
 
-    def __init__(self, issues: list[ValidationIssue]) -> None:
+    def __init__(self, issues: list[ValidationIssue], *, lang: str = "ru") -> None:
         self.issues: list[ValidationIssue] = list(issues)
         summary_lines = []
         for issue in self.issues[:10]:
             parts = [issue.file]
             if issue.row is not None:
-                parts.append(f"строка {issue.row}")
+                parts.append(t("err.row_label", lang, row=issue.row))
             if issue.column:
-                parts.append(f"столбец '{issue.column}'")
+                parts.append(t("err.col_label", lang, column=issue.column))
             summary_lines.append(f"[{', '.join(parts)}] {issue.message}")
         if len(self.issues) > 10:
-            summary_lines.append(f"... и ещё ошибок: {len(self.issues) - 10}")
-        super().__init__("Ошибки валидации данных:\n" + "\n".join(summary_lines))
+            summary_lines.append(t("err.more_errors", lang, count=len(self.issues) - 10))
+        super().__init__(t("err.validation_header", lang) + "\n".join(summary_lines))
 
 
 @dataclass(frozen=True, slots=True)
@@ -64,13 +69,15 @@ class WarningMessage:
     level: str  # "dataset", "sku", "budget", "manual"
     message: str
     sku_code: str | None = None
+    msg_key: str | None = None
+    params: tuple[tuple[str, Any], ...] = ()
 
-    def to_dict(self) -> dict[str, Any]:
+    def to_dict(self, *, lang: str = "ru") -> dict[str, Any]:
         """Преобразование предупреждения в словарь."""
         return {
             "code": self.code,
             "level": self.level,
-            "message": self.message,
+            "message": format_warning(self.code, self.msg_key, self.params, self.message, lang=lang),
             "sku_code": self.sku_code,
         }
 
@@ -214,15 +221,46 @@ class PlanParams:
 
     def __post_init__(self) -> None:
         if not isinstance(self.calc_date, date):
-            raise ValueError("Параметр calc_date должен быть объектом datetime.date.")
+            raise LocalizedValueError("param.calc_date_type")
         if isinstance(self.history_days, bool) or not isinstance(self.history_days, int) or self.history_days < 1:
-            raise ValueError("Окно истории history_days должно быть целым числом >= 1.")
+            raise LocalizedValueError("param.history_days_min")
         if isinstance(self.coverage_period, bool) or not isinstance(self.coverage_period, int) or self.coverage_period < 1:
-            raise ValueError("Период покрытия coverage_period должен быть целым числом >= 1.")
+            raise LocalizedValueError("param.coverage_period_min")
         if self.budget < 0:
-            raise ValueError("Бюджет закупки budget не может быть отрицательным.")
+            raise LocalizedValueError("param.budget_negative")
         if self.overstock_days_threshold < 0:
-            raise ValueError("Порог избыточного запаса overstock_days_threshold не может быть отрицательным.")
+            raise LocalizedValueError("param.overstock_negative")
+
+
+def build_plan_params(
+    *,
+    calc_date: date,
+    history_days: int = 30,
+    coverage_period: int = 4,
+    budget: float = 0.0,
+    overstock_days_threshold: float = 30.0,
+    preserve_manual_edits: bool = False,
+    lang: str = "ru",
+) -> PlanParams:
+    """Создаёт PlanParams с локализованной проверкой значений."""
+    if not isinstance(calc_date, date):
+        raise LocalizedValueError("param.calc_date_type", lang=lang)
+    if isinstance(history_days, bool) or not isinstance(history_days, int) or history_days < 1:
+        raise LocalizedValueError("param.history_days_min", lang=lang)
+    if isinstance(coverage_period, bool) or not isinstance(coverage_period, int) or coverage_period < 1:
+        raise LocalizedValueError("param.coverage_period_min", lang=lang)
+    if budget < 0:
+        raise LocalizedValueError("param.budget_negative", lang=lang)
+    if overstock_days_threshold < 0:
+        raise LocalizedValueError("param.overstock_negative", lang=lang)
+    return PlanParams(
+        calc_date=calc_date,
+        history_days=history_days,
+        coverage_period=coverage_period,
+        budget=budget,
+        overstock_days_threshold=overstock_days_threshold,
+        preserve_manual_edits=preserve_manual_edits,
+    )
 
 
 @dataclass(frozen=True, slots=True)
@@ -254,6 +292,8 @@ class EvaluatedOffer:
     lead_time_days: int
     is_active: bool
     exclusion_reason: str | None = None
+    exclusion_code: str | None = None
+    exclusion_params: dict[str, Any] = field(default_factory=dict)
     projected_stock: float = 0.0
     raw_need: float = 0.0
     lost_sales_qty: float = 0.0
@@ -329,6 +369,8 @@ class PlanItem:
     # Справочные цены и расшифровка
     baseline_price: float | None = None
     recommendation_reason: str = ""
+    reason_code: str = ""
+    reason_params: dict[str, Any] = field(default_factory=dict)
     formula_breakdown: dict[str, Any] = field(default_factory=dict)
     warnings: list[WarningMessage] = field(default_factory=list)
     price_analysis: OfferPriceAnalysis | None = None

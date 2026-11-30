@@ -9,6 +9,7 @@ from datetime import date
 from pathlib import Path
 from typing import Mapping, Sequence
 
+from .i18n import t
 from .models import (
     BaselinePrice,
     DailyStockRecord,
@@ -38,8 +39,8 @@ OPTIONAL_FILES: tuple[str, ...] = (
     "purchase_invoices.csv",
 )
 
-_TRUE_VALUES = {"1", "true", "да"}
-_FALSE_VALUES = {"0", "false", "нет"}
+_TRUE_VALUES = {"1", "true", "да", "иә"}
+_FALSE_VALUES = {"0", "false", "нет", "жоқ"}
 
 
 def _normalize_filename(name: str) -> str:
@@ -50,7 +51,13 @@ def _normalize_filename(name: str) -> str:
     return base
 
 
-def _decode_content(raw: bytes | str, filename: str, issues: list[ValidationIssue]) -> str | None:
+def _decode_content(
+    raw: bytes | str,
+    filename: str,
+    issues: list[ValidationIssue],
+    *,
+    lang: str = "ru",
+) -> str | None:
     """Декодирует содержимое CSV с автоопределением UTF-8-BOM, UTF-8 и Windows-1251."""
     if isinstance(raw, str):
         return raw.lstrip("\ufeff")
@@ -63,7 +70,7 @@ def _decode_content(raw: bytes | str, filename: str, issues: list[ValidationIssu
                     file=filename,
                     row=None,
                     column=None,
-                    message="Не удалось декодировать файл с UTF-8 BOM.",
+                    message=t("val.bom_decode", lang),
                 )
             )
             return None
@@ -77,7 +84,7 @@ def _decode_content(raw: bytes | str, filename: str, issues: list[ValidationIssu
             file=filename,
             row=None,
             column=None,
-            message="Неподдерживаемая кодировка файла (ожидается UTF-8, UTF-8 с BOM или Windows-1251).",
+            message=t("val.encoding_unsupported", lang),
         )
     )
     return None
@@ -120,9 +127,11 @@ def _read_csv_table(
     filename: str,
     required_columns: tuple[str, ...],
     issues: list[ValidationIssue],
+    *,
+    lang: str = "ru",
 ) -> tuple[dict[str, int], list[tuple[int, list[str]]]] | None:
     """Парсит CSV-таблицу, проверяет заголовки и возвращает индекс столбцов и строки данных."""
-    text = _decode_content(raw, filename, issues)
+    text = _decode_content(raw, filename, issues, lang=lang)
     if text is None:
         return None
 
@@ -149,7 +158,7 @@ def _read_csv_table(
                 file=filename,
                 row=1,
                 column=None,
-                message="Файл пуст или не содержит строки заголовков.",
+                message=t("val.empty_file", lang),
             )
         )
         return None
@@ -173,7 +182,7 @@ def _read_csv_table(
                     file=filename,
                     row=header_row_num,
                     column=col,
-                    message=f"Отсутствует обязательный столбец '{col}'.",
+                    message=t("val.missing_col", lang, col=col),
                 )
             )
         return None
@@ -185,7 +194,7 @@ def _read_csv_table(
                     file=filename,
                     row=header_row_num,
                     column=dup_col,
-                    message=f"Дублирующийся обязательный столбец '{dup_col}'.",
+                    message=t("val.duplicate_col", lang, col=dup_col),
                 )
             )
             return None
@@ -210,12 +219,13 @@ def _parse_date_cached(
     issues: list[ValidationIssue],
     *,
     required: bool = True,
+    lang: str = "ru",
 ) -> date | None:
     """Парсит дату строго в формате YYYY-MM-DD с кэшированием уже проверенных строк."""
     if not raw:
         if required:
             issues.append(
-                ValidationIssue(filename, row_num, column, "Пустое обязательное значение даты.")
+                ValidationIssue(filename, row_num, column, t("val.empty_date", lang))
             )
         return None
 
@@ -229,7 +239,7 @@ def _parse_date_cached(
                 filename,
                 row_num,
                 column,
-                f"Некорректный формат даты '{raw}' (ожидается строго YYYY-MM-DD).",
+                t("val.invalid_date_format", lang, raw=raw),
             )
         )
         return None
@@ -239,7 +249,7 @@ def _parse_date_cached(
                 filename,
                 row_num,
                 column,
-                f"Некорректный формат даты '{raw}' (ожидается строго YYYY-MM-DD).",
+                t("val.invalid_date_format", lang, raw=raw),
             )
         )
         return None
@@ -251,7 +261,7 @@ def _parse_date_cached(
                 filename,
                 row_num,
                 column,
-                f"Несуществующая дата '{raw}'.",
+                t("val.nonexistent_date", lang, raw=raw),
             )
         )
         return None
@@ -271,12 +281,13 @@ def _parse_decimal(
     default: float | None = 0.0,
     min_value: float | None = None,
     strict_positive: bool = False,
+    lang: str = "ru",
 ) -> float | None:
     """Парсит десятичное число ('.' или одиночная ',') с проверкой ограничений."""
     if not raw:
         if required:
             issues.append(
-                ValidationIssue(filename, row_num, column, "Пустое обязательное числовое значение.")
+                ValidationIssue(filename, row_num, column, t("val.empty_decimal", lang))
             )
             return None
         return default
@@ -288,7 +299,7 @@ def _parse_decimal(
     # Отклоняем подчёркивания, поддерживаемые float() в Python (например, '1_000')
     if "_" in normalized:
         issues.append(
-            ValidationIssue(filename, row_num, column, f"Некорректное число '{raw}'.")
+            ValidationIssue(filename, row_num, column, t("val.invalid_number", lang, raw=raw))
         )
         return None
 
@@ -296,19 +307,19 @@ def _parse_decimal(
         value = float(normalized)
     except ValueError:
         issues.append(
-            ValidationIssue(filename, row_num, column, f"Некорректное число '{raw}'.")
+            ValidationIssue(filename, row_num, column, t("val.invalid_number", lang, raw=raw))
         )
         return None
 
     if not math.isfinite(value):
         issues.append(
-            ValidationIssue(filename, row_num, column, f"Недопустимое нефинитное число '{raw}'.")
+            ValidationIssue(filename, row_num, column, t("val.nonfinite_number", lang, raw=raw))
         )
         return None
 
     if strict_positive and value <= 0:
         issues.append(
-            ValidationIssue(filename, row_num, column, f"Значение должно быть > 0 (получено {raw}).")
+            ValidationIssue(filename, row_num, column, t("val.strict_positive", lang, raw=raw))
         )
         return None
     if min_value is not None and value < min_value:
@@ -317,7 +328,7 @@ def _parse_decimal(
                 filename,
                 row_num,
                 column,
-                f"Значение должно быть >= {min_value:g} (получено {raw}).",
+                t("val.min_value_decimal", lang, min_value=f"{min_value:g}", raw=raw),
             )
         )
         return None
@@ -334,12 +345,13 @@ def _parse_int(
     required: bool = True,
     default: int = 0,
     min_value: int | None = None,
+    lang: str = "ru",
 ) -> int | None:
     """Парсит строго целое число с проверкой нижней границы."""
     if not raw:
         if required:
             issues.append(
-                ValidationIssue(filename, row_num, column, "Пустое обязательное целое значение.")
+                ValidationIssue(filename, row_num, column, t("val.empty_int", lang))
             )
             return None
         return default
@@ -352,7 +364,7 @@ def _parse_int(
                 filename,
                 row_num,
                 column,
-                f"Ожидается целое число (получено '{raw}').",
+                t("val.expected_int", lang, raw=raw),
             )
         )
         return None
@@ -364,7 +376,7 @@ def _parse_int(
                 filename,
                 row_num,
                 column,
-                f"Значение должно быть >= {min_value} (получено {value}).",
+                t("val.min_value_int", lang, min_value=min_value, value=value),
             )
         )
         return None
@@ -379,8 +391,9 @@ def _parse_bool(
     issues: list[ValidationIssue],
     *,
     default: bool = True,
+    lang: str = "ru",
 ) -> bool:
-    """Парсит логическое поле (1/0, true/false, да/нет)."""
+    """Парсит логическое поле (1/0, true/false, да/нет, иә/жоқ)."""
     if not raw:
         return default
     low = raw.lower()
@@ -393,7 +406,7 @@ def _parse_bool(
             filename,
             row_num,
             column,
-            f"Некорректное логическое значение '{raw}' (допустимы 1/0, true/false, да/нет).",
+            t("val.invalid_bool", lang, raw=raw),
         )
     )
     return default
@@ -405,6 +418,7 @@ def load_dataset(
     calc_date: date | None = None,
     extra_offer_files: Sequence[tuple[str, bytes | str]] | Mapping[str, bytes | str] | None = None,
     dataset_name: str = "uploaded",
+    lang: str = "ru",
 ) -> Dataset:
     """Загружает, нормализует и валидирует комплект CSV-таблиц.
 
@@ -427,12 +441,12 @@ def load_dataset(
                     file=req_file,
                     row=None,
                     column=None,
-                    message=f"Отсутствует обязательный файл '{req_file}'.",
+                    message=t("val.missing_required_file", lang, file=req_file),
                 )
             )
 
     if issues:
-        raise ValidationError(issues)
+        raise ValidationError(issues, lang=lang)
 
     # 1. products.csv
     products: dict[str, Product] = {}
@@ -442,6 +456,7 @@ def load_dataset(
         "products.csv",
         ("sku_code", "name", "category", "unit", "retail_price"),
         issues,
+        lang=lang,
     )
     if parsed_products is not None:
         cols, rows = parsed_products
@@ -456,29 +471,29 @@ def load_dataset(
 
             row_ok = True
             if not sku:
-                issues.append(ValidationIssue("products.csv", row_num, "sku_code", "Пустой код товара sku_code."))
+                issues.append(ValidationIssue("products.csv", row_num, "sku_code", t("val.empty_sku_code", lang)))
                 row_ok = False
             elif sku in seen_product_skus:
                 issues.append(
-                    ValidationIssue("products.csv", row_num, "sku_code", f"Дубликат sku_code '{sku}'.")
+                    ValidationIssue("products.csv", row_num, "sku_code", t("val.duplicate_sku", lang, sku=sku))
                 )
                 row_ok = False
             else:
                 seen_product_skus.add(sku)
             if not name:
-                issues.append(ValidationIssue("products.csv", row_num, "name", "Пустое название товара."))
+                issues.append(ValidationIssue("products.csv", row_num, "name", t("val.empty_product_name", lang)))
                 row_ok = False
             if not category:
-                issues.append(ValidationIssue("products.csv", row_num, "category", "Пустая категория товара."))
+                issues.append(ValidationIssue("products.csv", row_num, "category", t("val.empty_category", lang)))
                 row_ok = False
             if not unit:
-                issues.append(ValidationIssue("products.csv", row_num, "unit", "Пустая единица измерения."))
+                issues.append(ValidationIssue("products.csv", row_num, "unit", t("val.empty_unit", lang)))
                 row_ok = False
 
             retail_price = _parse_decimal(
-                retail_raw, "products.csv", row_num, "retail_price", issues, required=True, min_value=0.0
+                retail_raw, "products.csv", row_num, "retail_price", issues, required=True, min_value=0.0, lang=lang
             )
-            is_active = _parse_bool(active_raw, "products.csv", row_num, "is_active", issues, default=True)
+            is_active = _parse_bool(active_raw, "products.csv", row_num, "is_active", issues, default=True, lang=lang)
             safety_days = _parse_decimal(
                 safety_raw,
                 "products.csv",
@@ -488,6 +503,7 @@ def load_dataset(
                 required=False,
                 default=0.0,
                 min_value=0.0,
+                lang=lang,
             )
 
             if row_ok and retail_price is not None and safety_days is not None:
@@ -509,6 +525,7 @@ def load_dataset(
         "suppliers.csv",
         ("supplier_code", "name", "lead_time_days"),
         issues,
+        lang=lang,
     )
     if parsed_suppliers is not None:
         cols, rows = parsed_suppliers
@@ -522,24 +539,27 @@ def load_dataset(
             row_ok = True
             if not sup_code:
                 issues.append(
-                    ValidationIssue("suppliers.csv", row_num, "supplier_code", "Пустой код поставщика.")
+                    ValidationIssue("suppliers.csv", row_num, "supplier_code", t("val.empty_supplier_code", lang))
                 )
                 row_ok = False
             elif sup_code in seen_supplier_codes:
                 issues.append(
                     ValidationIssue(
-                        "suppliers.csv", row_num, "supplier_code", f"Дубликат supplier_code '{sup_code}'."
+                        "suppliers.csv",
+                        row_num,
+                        "supplier_code",
+                        t("val.duplicate_supplier", lang, sup_code=sup_code),
                     )
                 )
                 row_ok = False
             else:
                 seen_supplier_codes.add(sup_code)
             if not name:
-                issues.append(ValidationIssue("suppliers.csv", row_num, "name", "Пустое название поставщика."))
+                issues.append(ValidationIssue("suppliers.csv", row_num, "name", t("val.empty_supplier_name", lang)))
                 row_ok = False
 
             lead_days = _parse_int(
-                lead_raw, "suppliers.csv", row_num, "lead_time_days", issues, required=True, min_value=0
+                lead_raw, "suppliers.csv", row_num, "lead_time_days", issues, required=True, min_value=0, lang=lang
             )
             min_order = _parse_decimal(
                 min_order_raw,
@@ -550,6 +570,7 @@ def load_dataset(
                 required=False,
                 default=0.0,
                 min_value=0.0,
+                lang=lang,
             )
             delivery_cost = _parse_decimal(
                 delivery_raw,
@@ -560,6 +581,7 @@ def load_dataset(
                 required=False,
                 default=0.0,
                 min_value=0.0,
+                lang=lang,
             )
 
             if row_ok and lead_days is not None and min_order is not None and delivery_cost is not None:
@@ -580,13 +602,14 @@ def load_dataset(
         "stocks.csv",
         ("snapshot_date", "sku_code", "available_qty"),
         issues,
+        lang=lang,
     )
     if parsed_stocks is not None:
         cols, rows = parsed_stocks
         if not rows:
             issues.append(
                 ValidationIssue(
-                    "stocks.csv", None, "snapshot_date", "Таблица остатков stocks.csv не содержит строк данных."
+                    "stocks.csv", None, "snapshot_date", t("val.empty_stocks_table", lang)
                 )
             )
         for row_num, row in rows:
@@ -596,7 +619,9 @@ def load_dataset(
             transit_raw = _get_cell(row, cols, "in_transit_qty")
             exp_raw = _get_cell(row, cols, "expected_delivery_date")
 
-            snap_dt = _parse_date_cached(snap_raw, date_cache, "stocks.csv", row_num, "snapshot_date", issues)
+            snap_dt = _parse_date_cached(
+                snap_raw, date_cache, "stocks.csv", row_num, "snapshot_date", issues, lang=lang
+            )
             if snap_dt is not None:
                 if snapshot_date is None:
                     snapshot_date = snap_dt
@@ -606,31 +631,36 @@ def load_dataset(
                             "stocks.csv",
                             row_num,
                             "snapshot_date",
-                            f"В stocks.csv обнаружено более одной даты снимка ({snapshot_date} и {snap_dt}).",
+                            t("val.multiple_snapshot_dates", lang, snapshot_date=snapshot_date, snap_dt=snap_dt),
                         )
                     )
 
             row_ok = True
             if not sku:
-                issues.append(ValidationIssue("stocks.csv", row_num, "sku_code", "Пустой sku_code."))
+                issues.append(ValidationIssue("stocks.csv", row_num, "sku_code", t("val.empty_sku_short", lang)))
                 row_ok = False
             elif sku not in products:
                 issues.append(
                     ValidationIssue(
-                        "stocks.csv", row_num, "sku_code", f"Неизвестный sku_code '{sku}' (нет в products.csv)."
+                        "stocks.csv", row_num, "sku_code", t("val.unknown_sku", lang, sku=sku)
                     )
                 )
                 row_ok = False
             elif sku in seen_stock_skus:
                 issues.append(
-                    ValidationIssue("stocks.csv", row_num, "sku_code", f"Дубликат sku_code '{sku}' в stocks.csv.")
+                    ValidationIssue(
+                        "stocks.csv",
+                        row_num,
+                        "sku_code",
+                        t("val.duplicate_sku_in_file", lang, sku=sku, filename="stocks.csv"),
+                    )
                 )
                 row_ok = False
             else:
                 seen_stock_skus.add(sku)
 
             avail_qty = _parse_decimal(
-                avail_raw, "stocks.csv", row_num, "available_qty", issues, required=True, min_value=0.0
+                avail_raw, "stocks.csv", row_num, "available_qty", issues, required=True, min_value=0.0, lang=lang
             )
             in_transit = _parse_decimal(
                 transit_raw,
@@ -641,6 +671,7 @@ def load_dataset(
                 required=False,
                 default=0.0,
                 min_value=0.0,
+                lang=lang,
             )
             exp_date = _parse_date_cached(
                 exp_raw,
@@ -650,6 +681,7 @@ def load_dataset(
                 "expected_delivery_date",
                 issues,
                 required=False,
+                lang=lang,
             )
 
             if snap_dt is not None and row_ok and avail_qty is not None and in_transit is not None:
@@ -667,7 +699,7 @@ def load_dataset(
                 "stocks.csv",
                 None,
                 "snapshot_date",
-                f"Дата снимка остатков ({snapshot_date}) не совпадает с выбранной датой расчёта ({calc_date}).",
+                t("val.snapshot_mismatch", lang, snapshot_date=snapshot_date, calc_date=calc_date),
             )
         )
 
@@ -683,6 +715,7 @@ def load_dataset(
         "sales.csv",
         ("date", "sku_code", "qty_sold"),
         issues,
+        lang=lang,
     )
     if parsed_sales is not None:
         cols, rows = parsed_sales
@@ -691,31 +724,31 @@ def load_dataset(
             sku = _get_cell(row, cols, "sku_code")
             qty_raw = _get_cell(row, cols, "qty_sold")
 
-            sale_dt = _parse_date_cached(date_raw, date_cache, "sales.csv", row_num, "date", issues)
+            sale_dt = _parse_date_cached(date_raw, date_cache, "sales.csv", row_num, "date", issues, lang=lang)
             if sale_dt is not None and effective_calc_date is not None and sale_dt >= effective_calc_date:
                 issues.append(
                     ValidationIssue(
                         "sales.csv",
                         row_num,
                         "date",
-                        f"Дата продажи {sale_dt} должна быть строго меньше даты расчёта {effective_calc_date}.",
+                        t("val.sale_date_ge_calc", lang, sale_dt=sale_dt, calc_date=effective_calc_date),
                     )
                 )
 
             row_ok = True
             if not sku:
-                issues.append(ValidationIssue("sales.csv", row_num, "sku_code", "Пустой sku_code."))
+                issues.append(ValidationIssue("sales.csv", row_num, "sku_code", t("val.empty_sku_short", lang)))
                 row_ok = False
             elif sku not in products:
                 issues.append(
                     ValidationIssue(
-                        "sales.csv", row_num, "sku_code", f"Неизвестный sku_code '{sku}' (нет в products.csv)."
+                        "sales.csv", row_num, "sku_code", t("val.unknown_sku", lang, sku=sku)
                     )
                 )
                 row_ok = False
 
             qty_sold = _parse_decimal(
-                qty_raw, "sales.csv", row_num, "qty_sold", issues, required=True, min_value=0.0
+                qty_raw, "sales.csv", row_num, "qty_sold", issues, required=True, min_value=0.0, lang=lang
             )
 
             if sale_dt is not None and row_ok and qty_sold is not None:
@@ -752,6 +785,7 @@ def load_dataset(
             offer_filename,
             ("supplier_code", "sku_code", "unit_price", "pack_multiple", "price_date", "valid_to"),
             issues,
+            lang=lang,
         )
         if parsed_offers is None:
             continue
@@ -771,7 +805,9 @@ def load_dataset(
 
             row_ok = True
             if not sup_code:
-                issues.append(ValidationIssue(offer_filename, row_num, "supplier_code", "Пустой supplier_code."))
+                issues.append(
+                    ValidationIssue(offer_filename, row_num, "supplier_code", t("val.empty_sup_short", lang))
+                )
                 row_ok = False
             elif sup_code not in suppliers:
                 issues.append(
@@ -779,13 +815,13 @@ def load_dataset(
                         offer_filename,
                         row_num,
                         "supplier_code",
-                        f"Неизвестный supplier_code '{sup_code}' (нет в suppliers.csv).",
+                        t("val.unknown_supplier", lang, sup_code=sup_code),
                     )
                 )
                 row_ok = False
 
             if not sku:
-                issues.append(ValidationIssue(offer_filename, row_num, "sku_code", "Пустой sku_code."))
+                issues.append(ValidationIssue(offer_filename, row_num, "sku_code", t("val.empty_sku_short", lang)))
                 row_ok = False
             elif sku not in products:
                 issues.append(
@@ -793,27 +829,27 @@ def load_dataset(
                         offer_filename,
                         row_num,
                         "sku_code",
-                        f"Неизвестный sku_code '{sku}' (нет в products.csv).",
+                        t("val.unknown_sku", lang, sku=sku),
                     )
                 )
                 row_ok = False
 
             unit_price = _parse_decimal(
-                price_raw, offer_filename, row_num, "unit_price", issues, required=True, strict_positive=True
+                price_raw, offer_filename, row_num, "unit_price", issues, required=True, strict_positive=True, lang=lang
             )
             pack_multiple = _parse_int(
-                pack_raw, offer_filename, row_num, "pack_multiple", issues, required=True, min_value=1
+                pack_raw, offer_filename, row_num, "pack_multiple", issues, required=True, min_value=1, lang=lang
             )
             price_dt = _parse_date_cached(
-                pdate_raw, date_cache, offer_filename, row_num, "price_date", issues, required=True
+                pdate_raw, date_cache, offer_filename, row_num, "price_date", issues, required=True, lang=lang
             )
             valid_from_dt = _parse_date_cached(
-                vfrom_raw, date_cache, offer_filename, row_num, "valid_from", issues, required=False
+                vfrom_raw, date_cache, offer_filename, row_num, "valid_from", issues, required=False, lang=lang
             )
             valid_to_dt = _parse_date_cached(
-                vto_raw, date_cache, offer_filename, row_num, "valid_to", issues, required=True
+                vto_raw, date_cache, offer_filename, row_num, "valid_to", issues, required=True, lang=lang
             )
-            in_stock = _parse_bool(instock_raw, offer_filename, row_num, "in_stock", issues, default=True)
+            in_stock = _parse_bool(instock_raw, offer_filename, row_num, "in_stock", issues, default=True, lang=lang)
 
             eff_valid_from = valid_from_dt if valid_from_dt is not None else price_dt
             if eff_valid_from is not None and valid_to_dt is not None and valid_to_dt < eff_valid_from:
@@ -822,7 +858,7 @@ def load_dataset(
                         offer_filename,
                         row_num,
                         "valid_to",
-                        f"Дата окончания действия ({valid_to_dt}) меньше даты начала ({eff_valid_from}).",
+                        t("val.valid_to_lt_from", lang, valid_to=valid_to_dt, valid_from=eff_valid_from),
                     )
                 )
                 row_ok = False
@@ -835,7 +871,7 @@ def load_dataset(
                             offer_filename,
                             row_num,
                             "price_date",
-                            f"Дубликат предложения ({sup_code}, {sku}, {price_dt}) в файле {offer_filename}.",
+                            t("val.duplicate_offer", lang, sup_code=sup_code, sku=sku, price_dt=price_dt, filename=offer_filename),
                         )
                     )
                     row_ok = False
@@ -845,7 +881,7 @@ def load_dataset(
                             offer_filename,
                             row_num,
                             "unit_price",
-                            f"Конфликт цен для ({sup_code}, {sku}, {price_dt}) между прайс-файлами.",
+                            t("val.offer_price_conflict", lang, sup_code=sup_code, sku=sku, price_dt=price_dt),
                         )
                     )
                     row_ok = False
@@ -885,6 +921,7 @@ def load_dataset(
             "daily_stocks.csv",
             ("date", "sku_code", "available_qty"),
             issues,
+            lang=lang,
         )
         if parsed_daily is not None:
             cols, rows = parsed_daily
@@ -893,10 +930,10 @@ def load_dataset(
                 sku = _get_cell(row, cols, "sku_code")
                 qty_raw = _get_cell(row, cols, "available_qty")
 
-                dt_val = _parse_date_cached(dt_raw, date_cache, "daily_stocks.csv", row_num, "date", issues)
+                dt_val = _parse_date_cached(dt_raw, date_cache, "daily_stocks.csv", row_num, "date", issues, lang=lang)
                 row_ok = True
                 if not sku:
-                    issues.append(ValidationIssue("daily_stocks.csv", row_num, "sku_code", "Пустой sku_code."))
+                    issues.append(ValidationIssue("daily_stocks.csv", row_num, "sku_code", t("val.empty_sku_short", lang)))
                     row_ok = False
                 elif sku not in products:
                     issues.append(
@@ -904,12 +941,12 @@ def load_dataset(
                             "daily_stocks.csv",
                             row_num,
                             "sku_code",
-                            f"Неизвестный sku_code '{sku}' (нет в products.csv).",
+                            t("val.unknown_sku", lang, sku=sku),
                         )
                     )
                     row_ok = False
                 qty_val = _parse_decimal(
-                    qty_raw, "daily_stocks.csv", row_num, "available_qty", issues, required=True, min_value=0.0
+                    qty_raw, "daily_stocks.csv", row_num, "available_qty", issues, required=True, min_value=0.0, lang=lang
                 )
                 if dt_val is not None and row_ok and qty_val is not None:
                     daily_stocks.append(DailyStockRecord(date=dt_val, sku_code=sku, available_qty=qty_val))
@@ -923,10 +960,8 @@ def load_dataset(
             WarningMessage(
                 code="missing_daily_stocks",
                 level="dataset",
-                message=(
-                    "Не загружена таблица daily_stocks.csv: среднедневные продажи считаются по календарным дням, "
-                    "что может занижать оценку спроса в дни отсутствия товара на полке."
-                ),
+                message=t("warn.missing_daily_stocks", lang),
+                msg_key="warn.missing_daily_stocks",
             )
         )
 
@@ -940,6 +975,7 @@ def load_dataset(
             "baseline_prices.csv",
             ("sku_code", "baseline_price", "price_date", "source"),
             issues,
+            lang=lang,
         )
         if parsed_base is not None:
             cols, rows = parsed_base
@@ -951,7 +987,9 @@ def load_dataset(
 
                 row_ok = True
                 if not sku:
-                    issues.append(ValidationIssue("baseline_prices.csv", row_num, "sku_code", "Пустой sku_code."))
+                    issues.append(
+                        ValidationIssue("baseline_prices.csv", row_num, "sku_code", t("val.empty_sku_short", lang))
+                    )
                     row_ok = False
                 elif sku not in products:
                     issues.append(
@@ -959,7 +997,7 @@ def load_dataset(
                             "baseline_prices.csv",
                             row_num,
                             "sku_code",
-                            f"Неизвестный sku_code '{sku}' (нет в products.csv).",
+                            t("val.unknown_sku", lang, sku=sku),
                         )
                     )
                     row_ok = False
@@ -969,7 +1007,7 @@ def load_dataset(
                             "baseline_prices.csv",
                             row_num,
                             "sku_code",
-                            f"Дубликат sku_code '{sku}' в baseline_prices.csv.",
+                            t("val.duplicate_sku_in_file", lang, sku=sku, filename="baseline_prices.csv"),
                         )
                     )
                     row_ok = False
@@ -977,7 +1015,7 @@ def load_dataset(
                     seen_baseline_skus.add(sku)
                 if not source_raw:
                     issues.append(
-                        ValidationIssue("baseline_prices.csv", row_num, "source", "Пустой источник базовой цены.")
+                        ValidationIssue("baseline_prices.csv", row_num, "source", t("val.empty_baseline_source", lang))
                     )
                     row_ok = False
 
@@ -989,9 +1027,10 @@ def load_dataset(
                     issues,
                     required=True,
                     strict_positive=True,
+                    lang=lang,
                 )
                 pdate = _parse_date_cached(
-                    pdate_raw, date_cache, "baseline_prices.csv", row_num, "price_date", issues, required=True
+                    pdate_raw, date_cache, "baseline_prices.csv", row_num, "price_date", issues, required=True, lang=lang
                 )
 
                 if row_ok and bprice is not None and pdate is not None:
@@ -1006,7 +1045,8 @@ def load_dataset(
             WarningMessage(
                 code="missing_baseline_prices",
                 level="dataset",
-                message="Не загружена таблица baseline_prices.csv: сравнение стоимости сопоставимой корзины не рассчитывается.",
+                message=t("warn.missing_baseline_prices", lang),
+                msg_key="warn.missing_baseline_prices",
             )
         )
 
@@ -1020,6 +1060,7 @@ def load_dataset(
             "purchase_invoices.csv",
             ("invoice_date", "supplier_code", "sku_code", "unit_price"),
             issues,
+            lang=lang,
         )
         if parsed_inv is not None:
             cols, rows = parsed_inv
@@ -1032,12 +1073,12 @@ def load_dataset(
                 inv_no = _get_cell(row, cols, "invoice_no")
 
                 idate = _parse_date_cached(
-                    idate_raw, date_cache, "purchase_invoices.csv", row_num, "invoice_date", issues
+                    idate_raw, date_cache, "purchase_invoices.csv", row_num, "invoice_date", issues, lang=lang
                 )
                 row_ok = True
                 if not sup_code:
                     issues.append(
-                        ValidationIssue("purchase_invoices.csv", row_num, "supplier_code", "Пустой supplier_code.")
+                        ValidationIssue("purchase_invoices.csv", row_num, "supplier_code", t("val.empty_sup_short", lang))
                     )
                     row_ok = False
                 elif sup_code not in suppliers:
@@ -1046,13 +1087,13 @@ def load_dataset(
                             "purchase_invoices.csv",
                             row_num,
                             "supplier_code",
-                            f"Неизвестный supplier_code '{sup_code}' (нет в suppliers.csv).",
+                            t("val.unknown_supplier", lang, sup_code=sup_code),
                         )
                     )
                     row_ok = False
                 if not sku:
                     issues.append(
-                        ValidationIssue("purchase_invoices.csv", row_num, "sku_code", "Пустой sku_code.")
+                        ValidationIssue("purchase_invoices.csv", row_num, "sku_code", t("val.empty_sku_short", lang))
                     )
                     row_ok = False
                 elif sku not in products:
@@ -1061,7 +1102,7 @@ def load_dataset(
                             "purchase_invoices.csv",
                             row_num,
                             "sku_code",
-                            f"Неизвестный sku_code '{sku}' (нет в products.csv).",
+                            t("val.unknown_sku", lang, sku=sku),
                         )
                     )
                     row_ok = False
@@ -1074,6 +1115,7 @@ def load_dataset(
                     issues,
                     required=True,
                     strict_positive=True,
+                    lang=lang,
                 )
                 qty_val = _parse_decimal(
                     qty_raw,
@@ -1084,6 +1126,7 @@ def load_dataset(
                     required=False,
                     default=None,
                     strict_positive=True,
+                    lang=lang,
                 )
 
                 if idate is not None and row_ok and unit_price is not None:
@@ -1099,7 +1142,7 @@ def load_dataset(
                     invoices_by_pair.setdefault((sup_code, sku), []).append(inv)
 
     if issues or snapshot_date is None:
-        raise ValidationError(issues)
+        raise ValidationError(issues, lang=lang)
 
     # Неблокирующее предупреждение для активных SKU без строки в stocks.csv
     for sku, product in products.items():
@@ -1109,7 +1152,9 @@ def load_dataset(
                     code="missing_stock_row",
                     level="sku",
                     sku_code=sku,
-                    message=f"Для активного товара '{sku}' нет строки в stocks.csv; остаток принят равным 0.",
+                    message=t("warn.missing_stock_row", lang, sku=sku),
+                    msg_key="warn.missing_stock_row",
+                    params=(("sku", sku),),
                 )
             )
 
@@ -1137,11 +1182,16 @@ def load_dataset(
     )
 
 
-def load_dataset_from_dir(directory: str | Path, *, calc_date: date | None = None) -> Dataset:
+def load_dataset_from_dir(
+    directory: str | Path,
+    *,
+    calc_date: date | None = None,
+    lang: str = "ru",
+) -> Dataset:
     """Читает все CSV-файлы из указанной директории и передаёт их в load_dataset."""
     dir_path = Path(directory)
     if not dir_path.is_dir():
-        raise FileNotFoundError(f"Каталог с датасетом не найден: {dir_path}")
+        raise FileNotFoundError(t("val.dir_not_found", lang, dir_path=dir_path))
 
     files: dict[str, bytes] = {}
     extra_offers: list[tuple[str, bytes]] = []
@@ -1160,4 +1210,5 @@ def load_dataset_from_dir(directory: str | Path, *, calc_date: date | None = Non
         calc_date=calc_date,
         extra_offer_files=extra_offers or None,
         dataset_name=dir_path.name,
+        lang=lang,
     )

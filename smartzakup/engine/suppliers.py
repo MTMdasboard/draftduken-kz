@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from typing import Any
 
+from ..i18n import t
 from ..models import (
     EPSILON,
     Dataset,
@@ -27,6 +29,8 @@ class SupplierSelectionResult:
     has_deficit_risk: bool = False
     is_no_supplier: bool = False
     recommendation_reason: str = ""
+    reason_code: str = ""
+    reason_params: dict[str, Any] = field(default_factory=dict)
     warnings: list[WarningMessage] = field(default_factory=list)
 
 
@@ -36,12 +40,15 @@ def select_supplier_for_sku(
     dataset: Dataset,
     params: PlanParams,
     price_index: PriceIndex,
+    *,
+    lang: str = "ru",
 ) -> SupplierSelectionResult:
     """Отбирает актуальные предложения на calc_date и выбирает поставщика по п. 5.5 ТЗ."""
     if not product.is_active:
         return SupplierSelectionResult(
             selected_offer=None,
-            recommendation_reason="Товар помечен как неактивный и исключён из расчёта заказа.",
+            recommendation_reason=t("reason.inactive", lang),
+            reason_code="reason.inactive",
         )
 
     calc_date = params.calc_date
@@ -61,33 +68,42 @@ def select_supplier_for_sku(
         valid_for_date: list[SupplierOffer] = []
         for offer in sup_offers:
             if offer.price_date > calc_date:
+                ex_params = {"price_date": offer.price_date.isoformat(), "calc_date": calc_date.isoformat()}
                 excluded_offers.append(
                     EvaluatedOffer(
                         offer=offer,
                         supplier_name=supplier.name,
                         lead_time_days=supplier.lead_time_days,
                         is_active=False,
-                        exclusion_reason=f"Дата прайса ({offer.price_date}) позже даты расчёта ({calc_date}).",
+                        exclusion_reason=t("excl.price_after_calc", lang, **ex_params),
+                        exclusion_code="excl.price_after_calc",
+                        exclusion_params=ex_params,
                     )
                 )
             elif offer.valid_to < calc_date:
+                ex_params = {"valid_to": offer.valid_to.isoformat()}
                 excluded_offers.append(
                     EvaluatedOffer(
                         offer=offer,
                         supplier_name=supplier.name,
                         lead_time_days=supplier.lead_time_days,
                         is_active=False,
-                        exclusion_reason=f"Предложение просрочено (действовало до {offer.valid_to}).",
+                        exclusion_reason=t("excl.expired", lang, **ex_params),
+                        exclusion_code="excl.expired",
+                        exclusion_params=ex_params,
                     )
                 )
             elif offer.valid_from > calc_date:
+                ex_params = {"valid_from": offer.valid_from.isoformat()}
                 excluded_offers.append(
                     EvaluatedOffer(
                         offer=offer,
                         supplier_name=supplier.name,
                         lead_time_days=supplier.lead_time_days,
                         is_active=False,
-                        exclusion_reason=f"Предложение ещё не действует (начало {offer.valid_from}).",
+                        exclusion_reason=t("excl.not_started", lang, **ex_params),
+                        exclusion_code="excl.not_started",
+                        exclusion_params=ex_params,
                     )
                 )
             else:
@@ -100,13 +116,16 @@ def select_supplier_for_sku(
         valid_for_date.sort(key=lambda o: o.price_date)
         latest_offer = valid_for_date[-1]
         for older_offer in valid_for_date[:-1]:
+            ex_params = {"latest_price_date": latest_offer.price_date.isoformat()}
             excluded_offers.append(
                 EvaluatedOffer(
                     offer=older_offer,
                     supplier_name=supplier.name,
                     lead_time_days=supplier.lead_time_days,
                     is_active=False,
-                    exclusion_reason=f"Заменено более свежим прайсом от {latest_offer.price_date}.",
+                    exclusion_reason=t("excl.superseded", lang, **ex_params),
+                    exclusion_code="excl.superseded",
+                    exclusion_params=ex_params,
                 )
             )
 
@@ -117,7 +136,8 @@ def select_supplier_for_sku(
                     supplier_name=supplier.name,
                     lead_time_days=supplier.lead_time_days,
                     is_active=False,
-                    exclusion_reason="Товар отсутствует в наличии у поставщика (in_stock = 0).",
+                    exclusion_reason=t("excl.out_of_stock", lang),
+                    exclusion_code="excl.out_of_stock",
                 )
             )
             continue
@@ -155,15 +175,20 @@ def select_supplier_for_sku(
 
     if not active_offers:
         if demand.avg_daily_sales > 0.0:
+            w_params = (
+                ("name", product.name),
+                ("sku_code", product.sku_code),
+                ("avg", f"{demand.avg_daily_sales:.2f}"),
+                ("unit", product.unit),
+            )
             warnings.append(
                 WarningMessage(
                     code="no_supplier",
                     level="sku",
                     sku_code=product.sku_code,
-                    message=(
-                        f"Для товара '{product.name}' ({product.sku_code}) со спросом "
-                        f"{demand.avg_daily_sales:.2f} {product.unit}/дн. нет актуальных предложений поставщиков."
-                    ),
+                    message=t("warn.no_supplier", lang, **dict(w_params)),
+                    msg_key="warn.no_supplier",
+                    params=w_params,
                 )
             )
             return SupplierSelectionResult(
@@ -171,14 +196,16 @@ def select_supplier_for_sku(
                 active_offers=active_offers,
                 excluded_offers=excluded_offers,
                 is_no_supplier=True,
-                recommendation_reason="Потребность не обеспечена поставщиком (нет актуальных предложений).",
+                recommendation_reason=t("reason.no_supplier", lang),
+                reason_code="reason.no_supplier",
                 warnings=warnings,
             )
         return SupplierSelectionResult(
             selected_offer=None,
             active_offers=active_offers,
             excluded_offers=excluded_offers,
-            recommendation_reason="Продаж в окне истории нет; актуальных предложений также нет.",
+            recommendation_reason=t("reason.no_sales_no_offers", lang),
+            reason_code="reason.no_sales_no_offers",
         )
 
     # Сценарий 1: нулевые продажи (справочно показываем минимальную цену)
@@ -191,7 +218,8 @@ def select_supplier_for_sku(
             selected_offer=selected,
             active_offers=active_offers,
             excluded_offers=excluded_offers,
-            recommendation_reason="Продаж в окне истории нет — заказ не требуется (поставщик показан справочно).",
+            recommendation_reason=t("reason.no_sales_with_offer", lang),
+            reason_code="reason.no_sales_with_offer",
         )
 
     # Сценарий 2: среди своевременных предложений есть хотя бы одно с raw_need == 0
@@ -201,14 +229,14 @@ def select_supplier_for_sku(
             zero_need_timely,
             key=lambda e: (e.offer.unit_price, e.lead_time_days, e.offer.supplier_code),
         )
+        r_params = {"coverage_days": f"{(demand.coverage_days or 0.0):.2f}"}
         return SupplierSelectionResult(
             selected_offer=selected,
             active_offers=active_offers,
             excluded_offers=excluded_offers,
-            recommendation_reason=(
-                f"Текущего запаса ({demand.coverage_days:.2f} дн.) достаточно на срок поставки и период покрытия "
-                f"— заказ не требуется."
-            ),
+            recommendation_reason=t("reason.sufficient_stock", lang, **r_params),
+            reason_code="reason.sufficient_stock",
+            reason_params=r_params,
         )
 
     # Сценарий 3: заказ требуется (avg_daily_sales > 0 и raw_need > 0 для всех предложений)
@@ -223,17 +251,21 @@ def select_supplier_for_sku(
                 e.offer.supplier_code,
             ),
         )
-        reason = (
-            f"Своевременная поставка (L={selected.lead_time_days} дн. ≤ покрытия {demand.coverage_days:.2f} дн.); "
-            f"минимальная итоговая стоимость заказа {selected.order_cost:.2f} ₸ "
-            f"(кратность {selected.offer.pack_multiple})."
-        )
+        r_params = {
+            "lead_time_days": selected.lead_time_days,
+            "coverage_days": f"{(demand.coverage_days or 0.0):.2f}",
+            "order_cost": f"{selected.order_cost:.2f}",
+            "pack_multiple": selected.offer.pack_multiple,
+        }
+        reason = t("reason.timely", lang, **r_params)
         return SupplierSelectionResult(
             selected_offer=selected,
             active_offers=active_offers,
             excluded_offers=excluded_offers,
             has_deficit_risk=False,
             recommendation_reason=reason,
+            reason_code="reason.timely",
+            reason_params=r_params,
         )
 
     # Сценарий 4 (Случай Б): неизбежный дефицит — ни один поставщик не успевает доставить вовремя
@@ -246,28 +278,40 @@ def select_supplier_for_sku(
             e.offer.supplier_code,
         ),
     )
+    w_params = (
+        ("name", product.name),
+        ("sku_code", product.sku_code),
+        ("supplier_name", selected.supplier_name),
+        ("lead_time_days", selected.lead_time_days),
+        ("coverage_days", f"{(demand.coverage_days or 0.0):.2f}"),
+        ("deficit_days", f"{selected.deficit_days:.2f}"),
+        ("lost_sales_qty", f"{selected.lost_sales_qty:.2f}"),
+        ("unit", product.unit),
+    )
     warnings.append(
         WarningMessage(
             code="inevitable_deficit",
             level="sku",
             sku_code=product.sku_code,
-            message=(
-                f"Неизбежный дефицит по '{product.name}' ({product.sku_code}): "
-                f"поставщик {selected.supplier_name} доставит за {selected.lead_time_days} дн. "
-                f"при покрытии {demand.coverage_days:.2f} дн. "
-                f"(дефицит {selected.deficit_days:.2f} дн., возможные потерянные продажи {selected.lost_sales_qty:.2f} {product.unit})."
-            ),
+            message=t("warn.inevitable_deficit", lang, **dict(w_params)),
+            msg_key="warn.inevitable_deficit",
+            params=w_params,
         )
     )
-    reason = (
-        f"Неизбежный дефицит до поставки ({selected.deficit_days:.2f} дн.): выбран поставщик с минимальным "
-        f"сроком доставки L={selected.lead_time_days} дн. (потенциально потерянные продажи {selected.lost_sales_qty:.2f} {product.unit})."
-    )
+    r_params = {
+        "deficit_days": f"{selected.deficit_days:.2f}",
+        "lead_time_days": selected.lead_time_days,
+        "lost_sales_qty": f"{selected.lost_sales_qty:.2f}",
+        "unit": product.unit,
+    }
+    reason = t("reason.inevitable_deficit", lang, **r_params)
     return SupplierSelectionResult(
         selected_offer=selected,
         active_offers=active_offers,
         excluded_offers=excluded_offers,
         has_deficit_risk=True,
         recommendation_reason=reason,
+        reason_code="reason.inevitable_deficit",
+        reason_params=r_params,
         warnings=warnings,
     )

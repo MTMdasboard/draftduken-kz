@@ -12,6 +12,7 @@ from datetime import datetime, timezone
 
 from .engine.budget import apply_manual_override as engine_apply_manual_override
 from .engine.budget import build_plan
+from .i18n import t
 from .models import Dataset, PlanItem, PlanParams, PlanResult, PlanSummary
 
 
@@ -44,7 +45,13 @@ class SessionStore(ABC):
         """Возвращает сессию по идентификатору или None, если она не найдена."""
 
     @abstractmethod
-    def recalculate_session(self, session_id: str, params: PlanParams) -> SessionRecord:
+    def recalculate_session(
+        self,
+        session_id: str,
+        params: PlanParams,
+        *,
+        lang: str = "ru",
+    ) -> SessionRecord:
         """Пересчитывает план существующей сессии с новыми параметрами."""
 
     @abstractmethod
@@ -55,6 +62,7 @@ class SessionStore(ABC):
         *,
         supplier_code: str | None = None,
         planned_qty: int | None = None,
+        lang: str = "ru",
     ) -> tuple[PlanItem, PlanSummary]:
         """Применяет ручную правку позиции в сессии."""
 
@@ -72,7 +80,7 @@ class InMemorySessionStore(SessionStore):
 
     def __init__(self, max_sessions: int = 32) -> None:
         if max_sessions < 1:
-            raise ValueError("Лимит max_sessions должен быть >= 1.")
+            raise ValueError(t("storage.invalid_max_sessions"))
         self._max_sessions = max_sessions
         self._sessions: OrderedDict[str, SessionRecord] = OrderedDict()
         self._lock = threading.RLock()
@@ -114,15 +122,21 @@ class InMemorySessionStore(SessionStore):
                 self._sessions.move_to_end(session_id)
             return record
 
-    def recalculate_session(self, session_id: str, params: PlanParams) -> SessionRecord:
+    def recalculate_session(
+        self,
+        session_id: str,
+        params: PlanParams,
+        *,
+        lang: str = "ru",
+    ) -> SessionRecord:
         with self._lock:
             record = self._sessions.get(session_id)
             if record is None:
-                raise KeyError(f"Сессия '{session_id}' не найдена.")
+                raise KeyError(t("storage.session_not_found", lang, session_id=session_id))
 
             prev_overrides = record.result.manual_overrides if params.preserve_manual_edits else None
             t0 = time.perf_counter()
-            new_result = build_plan(record.dataset, params, previous_overrides=prev_overrides)
+            new_result = build_plan(record.dataset, params, previous_overrides=prev_overrides, lang=lang)
             recalc_ms = (time.perf_counter() - t0) * 1000.0
 
             new_result.timings.load_ms = record.result.timings.load_ms
@@ -141,17 +155,19 @@ class InMemorySessionStore(SessionStore):
         *,
         supplier_code: str | None = None,
         planned_qty: int | None = None,
+        lang: str = "ru",
     ) -> tuple[PlanItem, PlanSummary]:
         with self._lock:
             record = self._sessions.get(session_id)
             if record is None:
-                raise KeyError(f"Сессия '{session_id}' не найдена.")
+                raise KeyError(t("storage.session_not_found", lang, session_id=session_id))
             item, summary = engine_apply_manual_override(
                 record.result,
                 record.dataset,
                 sku_code,
                 supplier_code=supplier_code,
                 planned_qty=planned_qty,
+                lang=lang,
             )
             record.updated_at = datetime.now(timezone.utc)
             self._sessions.move_to_end(session_id)

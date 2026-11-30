@@ -7,6 +7,7 @@ from datetime import date
 from typing import Mapping, Sequence
 
 from .engine.budget import apply_manual_override, build_plan
+from .i18n import normalize_lang
 from .loaders import load_dataset, load_dataset_from_dir
 from .models import (
     EPSILON,
@@ -36,11 +37,13 @@ def recalculate_plan(
     dataset: Dataset,
     previous_result: PlanResult,
     new_params: PlanParams,
+    *,
+    lang: str = "ru",
 ) -> PlanResult:
     """Пересчитывает план при изменении параметров без повторного парсинга CSV."""
     prev_overrides = previous_result.manual_overrides if new_params.preserve_manual_edits else None
     t0 = time.perf_counter()
-    result = build_plan(dataset, new_params, previous_overrides=prev_overrides)
+    result = build_plan(dataset, new_params, previous_overrides=prev_overrides, lang=lang)
     recalc_ms = (time.perf_counter() - t0) * 1000.0
     result.timings.load_ms = previous_result.timings.load_ms
     result.timings.calc_ms = previous_result.timings.calc_ms
@@ -58,6 +61,7 @@ def run_plan(
     overstock_days_threshold: float = 30.0,
     extra_offer_files: Sequence[tuple[str, bytes | str]] | Mapping[str, bytes | str] | None = None,
     dataset_name: str = "uploaded",
+    lang: str = "ru",
 ) -> PlanResult:
     """Сквозная точка входа: загрузка/валидация CSV и расчёт плана закупок."""
     t_load = time.perf_counter()
@@ -66,6 +70,7 @@ def run_plan(
         calc_date=calc_date,
         extra_offer_files=extra_offer_files,
         dataset_name=dataset_name,
+        lang=lang,
     )
     load_ms = (time.perf_counter() - t_load) * 1000.0
 
@@ -79,7 +84,7 @@ def run_plan(
     )
 
     t_calc = time.perf_counter()
-    result = build_plan(dataset, params)
+    result = build_plan(dataset, params, lang=lang)
     calc_ms = (time.perf_counter() - t_calc) * 1000.0
     result.timings = PlanTimings(load_ms=load_ms, calc_ms=calc_ms)
     return result
@@ -104,6 +109,7 @@ __all__ = [
     "calculate_plan",
     "load_dataset",
     "load_dataset_from_dir",
+    "normalize_lang",
     "recalculate_plan",
     "run_plan",
 ]
