@@ -1,0 +1,15 @@
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.env
+*.tmp
+.agents/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.sqlite3
+*.db
+*.log
+*.zip
