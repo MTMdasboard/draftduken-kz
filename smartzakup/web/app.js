@@ -151,7 +151,7 @@
       select.innerHTML = state.presets
         .map(
           (p) =>
-            `<option value="${escapeHtml(p.name)}">${escapeHtml(p.title)} (${fmtInt(p.sku_count)} SKU)</option>`
+            `<option value="${escapeHtml(p.name)}">${escapeHtml(p.title)}</option>`
         )
         .join("");
 

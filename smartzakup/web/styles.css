@@ -481,9 +481,9 @@ select:focus {
   font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.02em;
   text-align: left;
-  padding: 9px 10px;
+  padding: 8px 7px;
   border-bottom: 1px solid var(--border);
   white-space: nowrap;
 }
@@ -512,7 +512,7 @@ select:focus {
 }
 
 .data-table tbody td {
-  padding: 8px 10px;
+  padding: 7px 7px;
   border-bottom: 1px solid var(--border);
   vertical-align: top;
 }
@@ -598,7 +598,7 @@ select:focus {
 
 /* Инлайн-редактирование в строке */
 .supplier-select {
-  max-width: 210px;
+  max-width: 175px;
   font-size: 12px;
   padding: 4px 6px;
 }
@@ -617,7 +617,7 @@ select:focus {
 }
 
 .qty-input {
-  width: 78px;
+  width: 68px;
   padding: 4px 6px;
   text-align: right;
   font-size: 13px;
@@ -644,8 +644,8 @@ select:focus {
 }
 
 .reason-cell {
-  max-width: 260px;
-  font-size: 12px;
+  max-width: 215px;
+  font-size: 11.5px;
   color: var(--text-muted);
 }
 
@@ -983,6 +983,12 @@ select:focus {
   }
   .warnings-layout {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .data-table {
+    min-width: 980px;
   }
 }
 
